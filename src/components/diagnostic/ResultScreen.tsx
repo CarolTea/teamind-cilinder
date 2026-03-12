@@ -1,66 +1,31 @@
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, ExternalLink, RotateCcw } from "lucide-react";
-import type { DiagnosticResult, Program } from "@/lib/diagnosticEngine";
-import { getProfileLabel } from "@/lib/diagnosticEngine";
-import teaHubLogoGold from "@/assets/tea-hub-logo-gold.png";
+import { ArrowRight } from "lucide-react";
+import type { ProgramData, EntryResult } from "@/lib/diagnosticEngine";
 
 interface ResultScreenProps {
-  result: DiagnosticResult;
-  userName: string;
-  onRestart?: () => void;
+  program?: ProgramData;
+  entryResult?: EntryResult;
+  onRestart: () => void;
 }
 
-function ProgramCard({ program, isPrimary }: { program: Program; isPrimary?: boolean }) {
-  return (
-    <Card
-      className={`overflow-hidden transition-shadow hover:shadow-md ${
-        isPrimary ? "border-primary/30 bg-card shadow-sm" : "border-border/50 bg-card/60"
-      }`}
-    >
-      <CardContent className={isPrimary ? "p-6 md:p-8" : "p-5 md:p-6"}>
-        <h4
-          className={`font-display font-semibold text-foreground ${
-            isPrimary ? "text-xl md:text-2xl" : "text-lg"
-          }`}
-        >
-          {program.name}
-        </h4>
-        <p className="mt-2 font-body text-sm leading-relaxed text-muted-foreground md:text-base">
-          {program.description}
-        </p>
-        <p className={`mt-4 font-body font-semibold text-foreground ${isPrimary ? "text-lg" : "text-base"}`}>
-          Investimento: {program.price}
-        </p>
-        <Button
-          asChild
-          size={isPrimary ? "lg" : "default"}
-          className={`mt-4 rounded-xl font-body font-medium ${
-            isPrimary ? "w-full py-6 text-base" : ""
-          }`}
-          variant={isPrimary ? "default" : "outline"}
-        >
-          <a href={program.url} target="_blank" rel="noopener noreferrer">
-            {program.cta}
-            {isPrimary ? <ArrowRight className="ml-2 h-4 w-4" /> : <ExternalLink className="ml-2 h-3 w-3" />}
-          </a>
-        </Button>
-      </CardContent>
-    </Card>
-  );
+export default function ResultScreen({ program, entryResult, onRestart }: ResultScreenProps) {
+  if (entryResult) {
+    return <EntryResultView entry={entryResult} onRestart={onRestart} />;
+  }
+  if (program) {
+    return <ProgramResultView program={program} onRestart={onRestart} />;
+  }
+  return null;
 }
 
-export default function ResultScreen({ result, userName, onRestart }: ResultScreenProps) {
-  const firstName = userName.split(" ")[0];
-
+function ProgramResultView({ program, onRestart }: { program: ProgramData; onRestart: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen px-4 py-10 md:px-8 md:py-16"
+      className="flex min-h-screen flex-col items-center px-6 py-10"
     >
-      <div className="mx-auto max-w-2xl">
+      <div className="w-full max-w-[680px]">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -68,115 +33,193 @@ export default function ResultScreen({ result, userName, onRestart }: ResultScre
           transition={{ delay: 0.2 }}
           className="mb-10 text-center"
         >
-          <span className="font-body text-xs tracking-widest uppercase text-muted-foreground">
-            Tea Mind Business Hub
+          <span className="mb-6 inline-block rounded-full border border-accent/40 px-4 py-1.5 font-body text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+            {program.badge}
           </span>
-          <div className="mt-6 flex justify-center">
-            <img src={teaHubLogoGold} alt="Tea Mind Business Hub" className="h-14 w-auto" />
-          </div>
-          <h2 className="mt-4 font-display text-3xl font-semibold text-foreground md:text-4xl">
-            {firstName}, aqui está seu diagnóstico
+          <h1
+            className="mb-4 font-display text-[clamp(30px,5vw,48px)] font-light leading-[1.15] text-foreground"
+            dangerouslySetInnerHTML={{ __html: program.title.replace(/\n/g, "<br>") }}
+          />
+          <p className="mx-auto max-w-[540px] font-body text-[15px] leading-[1.7] text-muted-foreground">
+            {program.desc}
+          </p>
+        </motion.div>
+
+        {/* Program card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="relative mb-4 overflow-hidden border border-border bg-card p-8"
+        >
+          {/* Gradient top border */}
+          <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-accent to-primary" />
+
+          <h2 className="mb-2 font-display text-[26px] font-normal text-foreground">
+            {program.program}
           </h2>
-          <div className="mt-3 inline-block rounded-full bg-primary/10 px-4 py-1">
-            <span className="font-body text-sm font-medium text-primary">
-              {getProfileLabel(result.profile)}
-            </span>
+          <p className="mb-5 font-body text-sm text-muted-foreground leading-snug">
+            {program.tagline}
+          </p>
+
+          {/* Include tags */}
+          <div className="mb-6 flex flex-wrap gap-2">
+            {program.includes.map((item) => (
+              <span
+                key={item}
+                className="rounded-full border border-border bg-background px-3 py-[5px] font-body text-xs text-foreground/70"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+
+          {/* Price + CTA */}
+          <div className="flex flex-wrap items-center justify-between gap-4 max-[480px]:flex-col max-[480px]:items-start">
+            <div className="font-display text-[32px] font-normal text-foreground">
+              {program.price}{" "}
+              <span className="font-body text-base font-light text-muted-foreground">à vista</span>
+            </div>
+            <button className="rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent max-[480px]:w-full max-[480px]:text-center">
+              {program.cta}
+              <ArrowRight className="ml-2 inline-block h-3.5 w-3.5" />
+            </button>
           </div>
         </motion.div>
 
-        {/* Block 1 — Momento */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mb-8"
-        >
-          <h3 className="mb-3 font-display text-xl font-semibold text-foreground md:text-2xl">
-            Seu momento no mercado do chá
-          </h3>
-          <p className="font-body text-sm leading-relaxed text-muted-foreground md:text-base">
-            {result.moment}
-          </p>
-        </motion.div>
+        {/* Divider */}
+        <div className="my-8 h-px bg-border" />
 
-        {/* Block 2 — Próximo passo */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mb-10"
-        >
-          <h3 className="mb-3 font-display text-xl font-semibold text-foreground md:text-2xl">
-            O próximo passo recomendado
-          </h3>
-          <p className="font-body text-sm leading-relaxed text-muted-foreground md:text-base">
-            {result.nextStep}
-          </p>
-        </motion.div>
-
-        {/* Block 3 — Programa principal */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="mb-4"
-        >
-          <ProgramCard program={result.mainProgram} isPrimary />
-        </motion.div>
-
-        {/* Authority line */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.0 }}
-          className="mb-10 text-center font-body text-xs text-muted-foreground italic"
-        >
-          {result.authorityLine}
-        </motion.p>
-
-        {/* Block 4 — Alternatives */}
-        {result.alternatives.length > 0 && (
+        {/* Secondary */}
+        {program.secondary.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1 }}
+            transition={{ delay: 0.7 }}
           >
-            <h3 className="mb-4 font-display text-lg font-semibold text-foreground md:text-xl">
-              Outros caminhos que podem fazer sentido no futuro
+            <h3 className="mb-3 font-body text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              Você também pode começar por aqui
             </h3>
-            <div className="space-y-3">
-              {result.alternatives.map((alt) => (
-                <ProgramCard key={alt.name} program={alt} />
+            <div className="flex flex-col gap-2">
+              {program.secondary.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 transition-colors hover:border-accent/40"
+                >
+                  <span className="font-body text-sm font-medium text-foreground">{item.name}</span>
+                  <span className="font-body text-[13px] text-accent">{item.price}</span>
+                </div>
               ))}
             </div>
           </motion.div>
         )}
 
-        {/* Footer */}
+        {/* Note */}
+        {program.note && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.9 }}
+            className="mt-6 text-center font-body text-[13px] italic leading-relaxed text-muted-foreground"
+          >
+            {program.note}
+          </motion.p>
+        )}
+
+        {/* Restart */}
+        <motion.button
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.0 }}
+          onClick={onRestart}
+          className="mt-4 w-full rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+        >
+          Refazer o diagnóstico
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}
+
+function EntryResultView({ entry, onRestart }: { entry: EntryResult; onRestart: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex min-h-screen flex-col items-center px-6 py-10"
+    >
+      <div className="w-full max-w-[680px]">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-10 text-center"
+        >
+          <span className="mb-6 inline-block rounded-full border border-accent/40 px-4 py-1.5 font-body text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+            Seu primeiro passo
+          </span>
+          <h1 className="mb-4 font-display text-[clamp(30px,5vw,48px)] font-light leading-[1.15] text-foreground">
+            {entry.title}
+          </h1>
+          <p className="mx-auto max-w-[540px] font-body text-[15px] leading-[1.7] text-muted-foreground">
+            {entry.desc}
+          </p>
+        </motion.div>
+
+        {/* Entry cards */}
+        {entry.cards.map((card, i) => (
+          <motion.div
+            key={card.name}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 + i * 0.15 }}
+            className="relative mb-3 overflow-hidden border border-border bg-card p-7 transition-colors hover:border-accent/40"
+          >
+            <div className="absolute left-0 right-0 top-0 h-[2px] bg-accent/40" />
+            <h3 className="mb-1.5 font-display text-xl font-normal text-foreground">{card.name}</h3>
+            <p className="mb-4 font-body text-[13px] leading-snug text-muted-foreground">{card.desc}</p>
+            <div className="flex items-center justify-between">
+              <span className="font-display text-2xl text-accent">{card.price}</span>
+              <button className="rounded-sm border border-accent/40 px-4 py-2 font-body text-xs font-medium uppercase tracking-[0.1em] text-foreground transition-all hover:bg-foreground hover:text-background">
+                {card.cta}
+              </button>
+            </div>
+          </motion.div>
+        ))}
+
+        {/* Bridge note */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.3 }}
-          className="mt-16 border-t border-border/50 pt-8 text-center"
+          transition={{ delay: 0.7 }}
+          className="my-5 rounded-r border-l-2 border-primary/40 bg-primary/[0.06] px-[18px] py-3.5"
         >
-          {onRestart && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onRestart}
-              className="mb-6 font-body text-muted-foreground"
-            >
-              <RotateCcw className="mr-2 h-3.5 w-3.5" />
-              Refazer diagnóstico
-            </Button>
-          )}
-          <p className="font-body text-xs tracking-widest uppercase text-muted-foreground">
-            Tea Mind Business Hub
-          </p>
-          <p className="mt-2 font-body text-xs text-muted-foreground">
-            Diagnóstico profissional para o mercado de chá
+          <p className="font-body text-[13px] italic leading-relaxed text-foreground/70">
+            {entry.bridge}
           </p>
         </motion.div>
+
+        <div className="my-8 h-px bg-border" />
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.9 }}
+          className="text-center font-body text-[13px] italic text-muted-foreground"
+        >
+          Quando você estiver pronta para o próximo nível, o programa completo estará esperando por você.
+        </motion.p>
+
+        <motion.button
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.0 }}
+          onClick={onRestart}
+          className="mt-4 w-full rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+        >
+          Refazer o diagnóstico
+        </motion.button>
       </div>
     </motion.div>
   );

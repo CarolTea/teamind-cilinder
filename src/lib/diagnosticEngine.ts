@@ -1,318 +1,197 @@
 // ============================================================
-// TEA MIND BUSINESS HUB — DIAGNOSTIC ENGINE v2
+// TEA MIND BUSINESS HUB — DIAGNOSTIC ENGINE v3 (Cilindro)
 // ============================================================
 
-export type Answer = {
-  level: number;
-  optionIndex: number;
-  optionLabel: string;
+// --- Types ---
+
+export type DiagnosticState = {
+  history: string[];
+  answers: Record<string, string>;
+  currentScreen: string;
 };
 
-export type UserClass = "profissional" | "tornando_se_profissional" | "iniciante";
+export type ConsciousnessOption = {
+  key: string;
+  title: string;
+  desc: string;
+};
 
-export type Profile =
-  | "profissional_especializacao"
-  | "profissional_experiencias"
-  | "profissional_produto"
-  | "profissional_negocio"
-  | "futuro_profissional"
-  | "iniciante_aprendiz"
-  | "iniciante_profissional"
-  | "iniciante_produto"
-  | "iniciante_negocio";
+export type ConsciousnessQuestion = {
+  eyebrow: string;
+  question: string; // may contain <em> tags
+  subtitle: string;
+  insight: string | null;
+  options: ConsciousnessOption[];
+};
 
-export type Program = {
-  name: string;
-  description: string;
+export type ProgramData = {
+  badge: string;
+  title: string; // may contain \n
+  desc: string;
+  program: string;
+  tagline: string;
+  includes: string[];
   price: string;
-  priceValue: number; // numeric for investment cap filtering
   cta: string;
-  url: string;
+  secondary: { name: string; price: string }[];
+  note: string;
 };
 
-export type DiagnosticResult = {
-  profile: Profile;
-  moment: string;
-  nextStep: string;
-  mainProgram: Program;
-  alternatives: Program[];
-  authorityLine: string;
+export type EntryProduct = {
+  name: string;
+  price: string;
+  desc: string;
+  cta: string;
 };
 
-// ============================================================
-// PROGRAMS CATALOG
-// ============================================================
-
-const programs: Record<string, Program> = {
-  xicara: {
-    name: "A Xícara de Chá Perfeita",
-    description: "Curso introdutório para quem quer começar a explorar o universo do chá e desenvolver uma base sólida.",
-    price: "R$297",
-    priceValue: 297,
-    cta: "Começar agora",
-    url: "#",
-  },
-  livro: {
-    name: "Como Criar Sua Empresa de Chá",
-    description: "Livro essencial para quem quer entender os fundamentos de empreender no mercado de chá.",
-    price: "R$47",
-    priceValue: 47,
-    cta: "Ver livro",
-    url: "#",
-  },
-  neurogastronomia: {
-    name: "Especialização em Neurogastronomia",
-    description: "Formação avançada que une neurociência e gastronomia para criar experiências sensoriais únicas com chá.",
-    price: "R$1.997",
-    priceValue: 1997,
-    cta: "Conhecer especialização",
-    url: "#",
-  },
-  harmonizacao: {
-    name: "Harmonização com Chá",
-    description: "Especialização em harmonização de chás com alimentos, desenvolvendo repertório sensorial avançado.",
-    price: "R$1.530",
-    priceValue: 1530,
-    cta: "Conhecer especialização",
-    url: "#",
-  },
-  eventos: {
-    name: "Eventos com Chá",
-    description: "Formação para profissionais que desejam criar e conduzir eventos e experiências gastronômicas com chá.",
-    price: "R$1.530",
-    priceValue: 1530,
-    cta: "Conhecer especialização",
-    url: "#",
-  },
-  experiencias: {
-    name: "Tea Mind Experiências com Chá",
-    description: "Programa completo para quem deseja atuar profissionalmente criando experiências e serviços com chá.",
-    price: "R$4.500",
-    priceValue: 4500,
-    cta: "Quero conhecer o programa",
-    url: "#",
-  },
-  sommelier: {
-    name: "Sommelier de Chá",
-    description: "Formação profissional focada em repertório, degustação e atuação profissional com chá.",
-    price: "R$3.500",
-    priceValue: 3500,
-    cta: "Saber mais",
-    url: "#",
-  },
-  lab_marcas: {
-    name: "Tea Mind Laboratório de Marcas de Chá",
-    description: "Programa completo para quem quer desenvolver produtos e linhas autorais de chá.",
-    price: "R$4.500",
-    priceValue: 4500,
-    cta: "Quero criar minha linha de chás",
-    url: "#",
-  },
-  tea_blender: {
-    name: "Tea Blender",
-    description: "Formação profissional focada em criação de blends e desenvolvimento de produto.",
-    price: "R$3.500",
-    priceValue: 3500,
-    cta: "Saber mais",
-    url: "#",
-  },
-  sprint: {
-    name: "Tea Mind Sprint de Negócios do Chá",
-    description: "Programa de direção estratégica para quem quer empreender no mercado de chá mas ainda não tem clareza de modelo.",
-    price: "R$3.500",
-    priceValue: 3500,
-    cta: "Quero estruturar meu projeto",
-    url: "#",
-  },
-  reestruturacao: {
-    name: "Tea Mind Reestruturação de Negócios do Chá",
-    description: "Mentoria para reorganizar estratégia, posicionamento e estrutura do negócio.",
-    price: "R$4.500",
-    priceValue: 4500,
-    cta: "Quero reorganizar meu negócio",
-    url: "#",
-  },
-  arquitetura: {
-    name: "Tea Mind Arquitetura do Negócio do Chá",
-    description: "Programa completo para estruturar negócios no mercado de chá do zero ao nível profissional.",
-    price: "R$10.000",
-    priceValue: 10000,
-    cta: "Quero construir meu negócio de chá",
-    url: "#",
-  },
+export type EntryResult = {
+  title: string;
+  desc: string;
+  cards: EntryProduct[];
+  bridge: string;
 };
 
-// ============================================================
-// USER CLASS HELPERS
-// ============================================================
+export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult";
 
-export function getUserClass(answers: Answer[]): UserClass {
-  const l1 = answers.find((a) => a.level === 1);
-  if (!l1) return "iniciante";
-  if (l1.optionIndex === 0) return "profissional";
-  if (l1.optionIndex === 1) return "tornando_se_profissional";
-  return "iniciante";
-}
+export type ScreenOption = {
+  key: string;
+  title: string;
+  desc: string;
+  tag?: string;
+};
 
-function isProfessionalClass(uc: UserClass): boolean {
-  return uc === "profissional" || uc === "tornando_se_profissional";
-}
-
-// Beginner-only products that professionals must NEVER receive
-const BEGINNER_ONLY_PROGRAMS = ["xicara", "livro"];
-
-function filterByInvestmentCap(program: Program, capValue: number): boolean {
-  return program.priceValue <= capValue;
-}
-
-function getInvestmentCap(answers: Answer[]): number {
-  const investmentAnswer = answers.find((a) => a.level === 100); // investment question uses level 100
-  if (!investmentAnswer) return Infinity;
-  const caps = [300, 3500, 4500, 10000];
-  return caps[investmentAnswer.optionIndex] ?? Infinity;
-}
-
-// ============================================================
-// FLOW STEPS — Dynamic step system
-// Each step has a unique level ID. The flow is NOT fixed length.
-// Level 1: Class
-// Level 2: Direction (different per class)
-// Level 3: Sub-direction (depends on L2)
-// Level 100: Investment (always last before result)
-// ============================================================
-
-export type FlowStep = {
-  level: number;
+export type ScreenData = {
+  type: ScreenType;
+  eyebrow: string;
   question: string;
-  options: string[];
-  interstitial?: string;
+  subtitle: string;
+  options?: ScreenOption[];
+  showBack?: boolean;
 };
 
-export function getStep(level: number, answers: Answer[]): FlowStep | null {
-  const uc = getUserClass(answers);
+// --- Progress ---
 
-  // LEVEL 1 — Always the same
-  if (level === 1) {
+const stepMap: Record<string, number> = {
+  s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s4: 3, s4b: 4, s5: 7, s5b: 7,
+};
+
+const labelMap: Record<string, string> = {
+  s1: "Início", s2a: "Perfil", s2b: "Perfil", s2c: "Perfil",
+  s3: "Contexto", s4: "Comprometimento", s4b: "Investimento",
+  s5: "Diagnóstico", s5b: "Diagnóstico",
+};
+
+export function getProgress(screen: string): { pct: number; label: string } {
+  const totalSteps = 7;
+  const step = stepMap[screen] ?? 0;
+  const pct = step === 0 ? 5 : step >= totalSteps ? 100 : Math.round((step / (totalSteps - 1)) * 100);
+  return { pct, label: labelMap[screen] || "" };
+}
+
+// --- Screens ---
+
+export function getScreenData(screenId: string, state: DiagnosticState): ScreenData | null {
+  if (screenId === "s1") {
     return {
-      level: 1,
-      question: "Hoje, em qual desses momentos você está no universo do chá?",
+      type: "options",
+      eyebrow: "Ponto de partida",
+      question: 'Como você se relaciona com o <em>universo do chá</em> hoje?',
+      subtitle: "Sua resposta define qual caminho faz sentido pra você.",
       options: [
-        "Já sou profissional do chá",
-        "Estou estudando chá de forma profissional",
-        "Estou iniciando nesse universo",
+        { key: "profissional", title: "Sou profissional do chá", desc: "Já atuo como sommelier, tea blender, especialista ou educador de chás", tag: "Exclusivo" },
+        { key: "estudando", title: "Estou estudando ou me formando", desc: "Faço ou fiz um curso de chá, mas ainda não atuo profissionalmente" },
+        { key: "iniciante", title: "Ainda não sou da área", desc: "Amo chá e quero entrar nesse universo — seja como profissão ou negócio" },
       ],
     };
   }
 
-  // LEVEL 2 — Direction
-  if (level === 2) {
-    if (isProfessionalClass(uc)) {
-      return {
-        level: 2,
-        question: "Qual seu próximo movimento no mercado de chá?",
-        options: [
-          "Aprofundar conhecimento / especialização",
-          "Criar experiências ou serviços com chá",
-          "Desenvolver produtos ou blends",
-          "Estruturar ou melhorar um negócio de chá",
-        ],
-      };
-    }
-    // Iniciante
+  if (screenId === "s2a") {
     return {
-      level: 2,
-      question: "O que mais te atrai no universo do chá?",
+      type: "options",
+      eyebrow: "Trilha profissional",
+      question: 'O que você quer <em>construir</em> a partir daí?',
+      subtitle: "Você já tem a base. Vamos descobrir o próximo nível.",
+      showBack: true,
       options: [
-        "Aprender sobre chá",
-        "Trabalhar com chá profissionalmente",
-        "Usar chá na minha profissão atual",
-        "Criar produtos ou marca de chá",
-        "Construir um negócio de chá",
+        { key: "prof_ferramentas", title: "Quero ferramentas para trabalhar melhor", desc: "Agentes de IA, especializações, eventos — ampliar minha atuação", tag: "IA + Esp." },
+        { key: "prof_marca", title: "Quero criar ou lançar minha linha de produtos", desc: "Desenvolver blends, ter minha marca, vender meus próprios chás" },
+        { key: "prof_negocio", title: "Já tenho um negócio e quero estruturar ou escalar", desc: "Tenho algo rodando, mas preciso de estratégia, posicionamento ou crescimento" },
       ],
     };
   }
 
-  // LEVEL 3 — Sub-direction (depends on L2)
-  if (level === 3) {
-    const l2 = answers.find((a) => a.level === 2)?.optionIndex ?? -1;
-
-    if (isProfessionalClass(uc)) {
-      // Professional paths
-      if (l2 === 0) {
-        // Especialização
-        return {
-          level: 3,
-          question: "Qual área você deseja aprofundar?",
-          options: [
-            "Neurogastronomia",
-            "Harmonização com chá",
-            "Experiências e eventos com chá",
-            "Todas — quero visão ampla",
-          ],
-        };
-      }
-      if (l2 === 2) {
-        // Produtos
-        return {
-          level: 3,
-          question: "Você já criou blends ou produtos de chá antes?",
-          options: ["Não, quero aprender", "Sim, quero criar minha própria linha"],
-        };
-      }
-      if (l2 === 3) {
-        // Negócio
-        return {
-          level: 3,
-          question: "Qual o estágio do seu negócio?",
-          options: [
-            "Tenho uma ideia, mas não comecei",
-            "Estou montando um projeto",
-            "Já tenho vendas e clientes",
-            "Quero estruturar algo maior",
-          ],
-        };
-      }
-      // l2 === 1 (experiências) — skip to investment
-      return null;
-    }
-
-    // Iniciante paths
-    if (l2 === 3) {
-      // Produtos
-      return {
-        level: 3,
-        question: "Seu interesse principal é:",
-        options: [
-          "Aprender a criar blends",
-          "Criar uma marca de chá",
-        ],
-      };
-    }
-    if (l2 === 4) {
-      // Negócio
-      return {
-        level: 3,
-        question: "Você já tem uma ideia clara de negócio?",
-        options: [
-          "Ainda não — quero descobrir por onde começar",
-          "Sim — quero estruturar meu projeto",
-        ],
-      };
-    }
-    // l2 === 0 (aprender), 1 (trabalhar), 2 (profissão atual) — skip to investment
-    return null;
+  if (screenId === "s2b") {
+    return {
+      type: "options",
+      eyebrow: "Em formação",
+      question: 'Qual é a sua <em>intenção principal</em> com o chá?',
+      subtitle: "Isso nos ajuda a entender o que faz mais sentido agora.",
+      showBack: true,
+      options: [
+        { key: "estud_profissao", title: "Quero atuar como profissional do chá", desc: "Criar experiências, oferecer serviços, integrar ao meu trabalho atual" },
+        { key: "estud_produto", title: "Quero criar minha própria marca ou produto", desc: "Desenvolver blends, ter uma linha, empreender no mercado de chá" },
+        { key: "estud_negocio", title: "Quero construir um negócio de chá do zero", desc: "Ainda sem clareza do formato, mas sei que quero empreender" },
+      ],
+    };
   }
 
-  // LEVEL 100 — Investment (always last)
-  if (level === 100) {
+  if (screenId === "s2c") {
     return {
-      level: 100,
-      question: "Qual cenário de investimento faz sentido para o seu próximo passo?",
+      type: "options",
+      eyebrow: "Entrando no universo do chá",
+      question: 'Como você imagina sua <em>relação com o chá</em> daqui a um ano?',
+      subtitle: "Não precisa ser certeza — pode ser um desejo, uma direção.",
+      showBack: true,
       options: [
-        "Até R$300",
-        "Até R$3.500",
-        "Até R$4.500",
-        "Até R$10.000",
+        { key: "inic_profissao", title: "Como minha profissão ou parte dela", desc: "Atender clientes, criar experiências, integrar ao que já faço" },
+        { key: "inic_produto", title: "Tendo minha própria linha ou marca de chás", desc: "Criar e vender produtos, ter marca própria, empreender" },
+        { key: "inic_negocio", title: "Com um negócio estruturado em chá", desc: "Uma empresa, um espaço, um projeto de maior escala" },
+      ],
+    };
+  }
+
+  if (screenId === "s3") {
+    const intentKey = state.answers.s2;
+    const q = consciousnessQuestions[intentKey];
+    if (!q) return null;
+    return {
+      type: "options",
+      eyebrow: q.eyebrow,
+      question: q.question,
+      subtitle: q.subtitle,
+      showBack: true,
+      options: q.options.map((o) => ({ key: o.key, title: o.title, desc: o.desc })),
+    };
+  }
+
+  if (screenId === "s4") {
+    return {
+      type: "commitment",
+      eyebrow: "Comprometimento",
+      question: 'Se você pudesse começar seu projeto de chá <em>de verdade</em> hoje...',
+      subtitle: "Com suporte, direção e comunidade — qual seria seu nível de dedicação?",
+      showBack: true,
+      options: [
+        { key: "comp_explorar", title: "Explorando", desc: "Algumas horas por semana, no meu ritmo" },
+        { key: "comp_serio", title: "Comprometida", desc: "Projeto importante, invisto tempo e energia" },
+        { key: "comp_transicao", title: "Em transição", desc: "Esta é minha virada — estou disposta a apostar nisso" },
+        { key: "comp_escala", title: "Construindo algo maior", desc: "Visão de negócio estruturado, crescimento real" },
+      ],
+    };
+  }
+
+  if (screenId === "s4b") {
+    return {
+      type: "investment",
+      eyebrow: "Contexto de investimento",
+      question: 'Qual dessas realidades está mais <em>próxima da sua</em> agora?',
+      subtitle: "Sem julgamento — cada momento tem o passo certo. Isso nos ajuda a indicar o caminho mais honesto para você.",
+      showBack: true,
+      options: [
+        { key: "inv_entrada", title: "Posso investir um valor menor agora", desc: "Quero começar, mas preciso de uma porta de entrada acessível" },
+        { key: "inv_medio", title: "Tenho um investimento inicial disponível", desc: "Posso começar com algo focado antes de um programa maior" },
+        { key: "inv_programa", title: "Estou pronta para investir em formação ou programa", desc: "Sei que o resultado exige comprometimento financeiro real" },
+        { key: "inv_alto", title: "Investimento alto está no meu horizonte", desc: "Estou construindo algo sério — quero o programa mais completo" },
       ],
     };
   }
@@ -320,310 +199,454 @@ export function getStep(level: number, answers: Answer[]): FlowStep | null {
   return null;
 }
 
-// Returns the next level to show after answering the current level
-export function getNextLevel(currentLevel: number, answers: Answer[]): number | "done" {
-  const uc = getUserClass(answers);
-
-  if (currentLevel === 1) return 2;
-
-  if (currentLevel === 2) {
-    const l2 = answers.find((a) => a.level === 2)?.optionIndex ?? -1;
-
-    if (isProfessionalClass(uc)) {
-      // l2=0 (especialização), l2=2 (produto), l2=3 (negócio) → need level 3
-      if (l2 === 0 || l2 === 2 || l2 === 3) return 3;
-      // l2=1 (experiências) → straight to investment
-      return 100;
-    }
-
-    // Iniciante
-    // l2=0 (aprender) → simple path, but still ask investment
-    // l2=1 (trabalhar), l2=2 (profissão) → investment
-    // l2=3 (produtos), l2=4 (negócio) → need level 3
-    if (l2 === 3 || l2 === 4) return 3;
-    return 100;
-  }
-
-  if (currentLevel === 3) return 100;
-  if (currentLevel === 100) return "done";
-
-  return "done";
+export function getInsightForS3(state: DiagnosticState): string | null {
+  const intentKey = state.answers.s2;
+  const q = consciousnessQuestions[intentKey];
+  return q?.insight ?? null;
 }
 
-export function getInterstitial(level: number, answers: Answer[]): string | null {
-  if (level === 1) {
-    const l1 = answers.find((a) => a.level === 1)!.optionIndex;
-    const msgs: Record<number, string> = {
-      0: "Você está no lugar certo.\nO Tea Mind Business Hub foi criado para profissionais que querem ampliar repertório, explorar novas frentes de atuação e estruturar projetos no mercado de chá.",
-      1: "Muitas pessoas que estudam chá chegam a um ponto decisivo: continuar acumulando conhecimento ou transformar isso em atuação real.",
-      2: "Muita gente começa no universo do chá imaginando que só existem dois caminhos: estudar ou criar uma marca.\nNa verdade, existem várias formas de atuar nesse mercado.",
-    };
-    return msgs[l1] ?? null;
-  }
-  if (level === 2) {
-    return "Uma mesma paixão pelo chá pode levar a caminhos muito diferentes.\nAlgumas pessoas atuam com experiências e atendimento.\nOutras criam produtos.\nOutras constroem negócios.";
-  }
-  return null;
+export function getInvestmentRange(key: string): string {
+  const ranges: Record<string, string> = {
+    inv_entrada: "até R$ 300",
+    inv_medio: "até R$ 500",
+    inv_programa: "R$ 2k–5k",
+    inv_alto: "R$ 5k+",
+  };
+  return ranges[key] || "";
 }
 
-// Estimate total steps for progress bar
-export function estimateTotalSteps(answers: Answer[]): number {
-  const uc = getUserClass(answers);
-  const l2 = answers.find((a) => a.level === 2)?.optionIndex;
-
-  if (l2 === undefined) return 4; // default estimate
-
-  if (isProfessionalClass(uc)) {
-    if (l2 === 1) return 3; // class → direction → investment
-    return 4; // class → direction → sub → investment
-  }
-
-  // Iniciante
-  if (l2 === 0 || l2 === 1 || l2 === 2) return 3;
-  return 4;
+export function getCommitmentEmoji(key: string): string {
+  const emojis: Record<string, string> = {
+    comp_explorar: "🌱",
+    comp_serio: "🍃",
+    comp_transicao: "🫖",
+    comp_escala: "🏛️",
+  };
+  return emojis[key] || "🌱";
 }
 
-// ============================================================
-// DECISION ENGINE
-// ============================================================
+// --- Navigation ---
 
-export function computeResult(answers: Answer[]): DiagnosticResult {
-  const uc = getUserClass(answers);
-  const l2 = answers.find((a) => a.level === 2)?.optionIndex ?? 0;
-  const l3 = answers.find((a) => a.level === 3)?.optionIndex ?? -1;
-  const cap = getInvestmentCap(answers);
+export function getNextScreen(currentScreen: string, chosenValue: string, state: DiagnosticState): { nextScreen: string; answerKey: string } {
+  if (currentScreen === "s1") {
+    const next = chosenValue === "profissional" ? "s2a" : chosenValue === "estudando" ? "s2b" : "s2c";
+    return { nextScreen: next, answerKey: "s1" };
+  }
 
-  // Helper: filter program by cap, return fallback if too expensive
-  const withinBudget = (p: Program) => filterByInvestmentCap(p, cap);
-  const filterAlts = (alts: Program[]) => alts.filter(withinBudget);
+  if (currentScreen === "s2a" || currentScreen === "s2b" || currentScreen === "s2c") {
+    return { nextScreen: "s3", answerKey: "s2" };
+  }
 
-  // ========================================
-  // PROFESSIONAL / TORNANDO-SE PROFISSIONAL
-  // ========================================
-  if (isProfessionalClass(uc)) {
-    // L2 = 0 → Especialização
-    if (l2 === 0) {
-      let main: Program;
-      let alts: Program[] = [];
+  if (currentScreen === "s3") {
+    return { nextScreen: "s4", answerKey: "s3" };
+  }
 
-      if (l3 === 0) {
-        main = programs.neurogastronomia;
-        alts = [programs.harmonizacao, programs.eventos];
-      } else if (l3 === 1) {
-        main = programs.harmonizacao;
-        alts = [programs.neurogastronomia, programs.eventos];
-      } else if (l3 === 2) {
-        main = programs.eventos;
-        alts = [programs.harmonizacao, programs.neurogastronomia];
-      } else {
-        // "Todas"
-        main = programs.neurogastronomia;
-        alts = [programs.harmonizacao, programs.eventos];
-      }
+  if (currentScreen === "s4") {
+    return { nextScreen: "s4b", answerKey: "s4" };
+  }
 
-      // If main is over budget, try to find one that fits
-      if (!withinBudget(main)) {
-        const affordable = [main, ...alts].filter(withinBudget);
-        if (affordable.length > 0) {
-          main = affordable[0];
-          alts = affordable.slice(1);
-        }
-        // If nothing fits, still show but note the investment
-      }
+  if (currentScreen === "s4b") {
+    const isLowInv = chosenValue === "inv_entrada" || chosenValue === "inv_medio";
+    return { nextScreen: isLowInv ? "s5b" : "s5", answerKey: "inv" };
+  }
 
-      return {
-        profile: "profissional_especializacao",
-        moment: "Você já atua no mercado de chá e está buscando aprofundamento. Esse é o momento de elevar sua prática com conhecimento especializado.",
-        nextStep: "O próximo passo é investir em uma especialização que amplie seu repertório e diferencie sua atuação profissional.",
-        mainProgram: main,
-        alternatives: filterAlts(alts),
-        authorityLine: "O Tea Mind Business Hub forma especialistas que se destacam no mercado de chá.",
-      };
+  return { nextScreen: "s5", answerKey: currentScreen };
+}
+
+// --- Consciousness Questions ---
+
+const consciousnessQuestions: Record<string, ConsciousnessQuestion> = {
+  prof_ferramentas: {
+    eyebrow: "Sua atuação hoje",
+    question: 'Qual dessas ferramentas você sente <em>mais falta</em> no seu trabalho com chá?',
+    subtitle: "Isso nos ajuda a indicar o recurso certo.",
+    insight: null,
+    options: [
+      { key: "ia", title: "Inteligência aplicada ao meu negócio", desc: "Análise sensorial, formulação de blends, estratégia — com IA" },
+      { key: "esp", title: "Aprofundamento técnico e científico", desc: "Neurogastronomia, fitoquímica, metodologias avançadas" },
+      { key: "eventos", title: "Formato para experiências e eventos", desc: "Harmonizações, degustações, workshops estruturados" },
+    ],
+  },
+  prof_marca: {
+    eyebrow: "Estágio do seu produto",
+    question: 'Onde está sua <em>linha de chás</em> hoje?',
+    subtitle: "Seja honesta — cada estágio tem o caminho certo.",
+    insight: "Uma marca de chá não começa pelo blend. Começa por entender quem ela serve e o que a torna inconfundível.",
+    options: [
+      { key: "ideia", title: "Ainda é uma ideia", desc: "Quero criar, mas não sei por onde começar" },
+      { key: "prototipo", title: "Já tenho alguns blends criados", desc: "Tenho produto, mas não tenho marca estruturada" },
+      { key: "vendendo", title: "Já estou vendendo, mas preciso escalar", desc: "Tenho movimento, mas falta estrutura e posicionamento" },
+    ],
+  },
+  prof_negocio: {
+    eyebrow: "Seu negócio hoje",
+    question: 'O que está <em>travando</em> o crescimento do seu negócio de chá?',
+    subtitle: "Nomear o problema é o primeiro passo.",
+    insight: "A maioria dos negócios de chá não para por falta de produto. Para por falta de estrutura, posicionamento e visão de mercado.",
+    options: [
+      { key: "posicionamento", title: "Não sei como me posicionar no mercado", desc: "Falta clareza de nicho, comunicação, proposta de valor" },
+      { key: "vendas", title: "Vendas baixas ou estagnadas", desc: "Tenho produto, mas não consigo crescer" },
+      { key: "estrutura", title: "Falta estrutura interna", desc: "Processos, equipe, financeiro — tudo ainda muito informal" },
+      { key: "escala", title: "Quero escalar para outro nível", desc: "Tudo funciona, mas quero construir algo maior" },
+    ],
+  },
+  estud_profissao: {
+    eyebrow: "Sua atuação atual",
+    question: 'Você <em>já atua</em> em alguma profissão que poderia receber o chá?',
+    subtitle: "Muitos profissionais integram o chá ao que já fazem — e isso muda tudo.",
+    insight: "Terapeutas, nutricionistas, chefs, professores — o chá não precisa substituir. Ele pode ampliar.",
+    options: [
+      { key: "sim_profissao", title: "Sim — já tenho uma profissão", desc: "Saúde, gastronomia, educação, bem-estar ou outra área" },
+      { key: "transicao", title: "Estou em transição de carreira", desc: "Quero que o chá seja minha nova direção profissional" },
+      { key: "comeco", title: "Estou começando do zero", desc: "Sem área definida, o chá é minha primeira escolha profissional" },
+    ],
+  },
+  estud_produto: {
+    eyebrow: "Sua ideia de produto",
+    question: 'Você sabe <em>o que diferencia</em> uma marca de chá de um simples blend?',
+    subtitle: "Não é uma pegadinha — é uma das chaves do negócio.",
+    insight: "Blend é formulação. Marca é posicionamento, identidade, proposta de valor. São competências diferentes — e ambas têm método.",
+    options: [
+      { key: "nao_sei", title: "Ainda não tenho clareza sobre isso", desc: "Preciso aprender desde a base do produto" },
+      { key: "sei_blend", title: "Sei criar blends, mas não sei construir a marca", desc: "Tenho a parte técnica, falta a estratégica" },
+      { key: "sei_tudo", title: "Entendo os dois — preciso de execução", desc: "Tenho visão, falta o caminho para virar realidade" },
+    ],
+  },
+  estud_negocio: {
+    eyebrow: "Sua ideia de negócio",
+    question: 'Qual dessas frases <em>mais se parece</em> com onde você está?',
+    subtitle: "Escolha a que chega mais perto do que você sente hoje.",
+    insight: "A maioria das pessoas que quer empreender com chá começa com uma ideia — mas sem saber qual modelo de negócio faz sentido para ela.",
+    options: [
+      { key: "confusa", title: '"Tenho uma ideia, mas não sei se faz sentido"', desc: "Ainda não testei, não sei por onde começar" },
+      { key: "perdida", title: '"Já tentei algo, mas não saiu do lugar"', desc: "Gastei energia, mas não tive resultado" },
+      { key: "direcao", title: '"Sei o que quero, preciso de direção e estrutura"', desc: "Tenho clareza do objetivo, mas falta o caminho" },
+    ],
+  },
+  inic_profissao: {
+    eyebrow: "Seu ponto de partida",
+    question: 'Você <em>já trabalha</em> em alguma área que se conecta com bem-estar, saúde ou experiências?',
+    subtitle: "Esse contexto muda muito o caminho recomendado.",
+    insight: "O chá tem uma característica rara: ele amplifica profissões. Ele não precisa ser uma ruptura — pode ser uma expansão.",
+    options: [
+      { key: "sim_area", title: "Sim — trabalho em saúde, bem-estar ou afins", desc: "Nutrição, terapias, gastronomia, educação..." },
+      { key: "outra_area", title: "Trabalho em outra área e quero migrar", desc: "CLT ou outra profissão — quero uma transição real" },
+      { key: "sem_area", title: "Ainda estou definindo minha carreira", desc: "O chá pode ser minha primeira direção profissional" },
+    ],
+  },
+  inic_produto: {
+    eyebrow: "Sua visão de produto",
+    question: 'Como está sua ideia de <em>marca ou produto</em> hoje?',
+    subtitle: "Sem julgamento — cada estágio tem o próximo passo certo.",
+    insight: "Criar uma marca de chá não começa pela embalagem. Começa por entender o mercado, o posicionamento e o que você quer dizer ao mundo.",
+    options: [
+      { key: "nenhuma", title: "Ainda não tenho ideia formada", desc: "Sei que quero criar algo, mas não sei o quê" },
+      { key: "embriao", title: "Tenho uma ideia embrionária", desc: "Já pensei nisso, mas é vago ainda" },
+      { key: "clara", title: "Tenho uma ideia relativamente clara", desc: "Já imagino o produto, falta saber como fazer" },
+    ],
+  },
+  inic_negocio: {
+    eyebrow: "Sua visão de negócio",
+    question: 'Quando você imagina esse negócio de chá, o que <em>vem primeiro</em>?',
+    subtitle: "A resposta revela muito sobre o caminho certo para você.",
+    insight: "O mercado de chá no Brasil ainda está sendo construído. Quem entra agora, com estratégia, tem uma janela única.",
+    options: [
+      { key: "espaco", title: "Um espaço físico — casa de chá, café, ateliê", desc: "Quero um lugar com identidade e atmosfera" },
+      { key: "digital", title: "Um negócio digital ou de produtos", desc: "E-commerce, marca, conteúdo, cursos" },
+      { key: "servico", title: "Experiências e serviços", desc: "Eventos, degustações, consultorias, treinamentos" },
+    ],
+  },
+};
+
+// --- Programs ---
+
+const programs: Record<string, ProgramData> = {
+  prof_ferramentas_ia: {
+    badge: "Para profissionais do chá",
+    title: "Você já tem a base.\nFalta só as ferramentas certas.",
+    desc: "Como profissional, você está pronta para usar IA aplicada ao chá — análise sensorial, formulação e estratégia de negócio com inteligência artificial exclusiva para o setor.",
+    program: "Tea Mind Sensory AI + Blend AI + Business AI",
+    tagline: "Agentes de IA exclusivos para profissionais do chá",
+    includes: ["Sensory AI", "Blend AI", "Business AI"],
+    price: "Consulte",
+    cta: "Quero acessar os agentes",
+    secondary: [
+      { name: "Especialização em Neurogastronomia", price: "R$ 1.997" },
+      { name: "Eventos · Harmonização", price: "R$ 1.530 cada" },
+    ],
+    note: "Acesso exclusivo para sommeliers, tea blenders e especialistas certificados.",
+  },
+  prof_ferramentas_esp: {
+    badge: "Para profissionais do chá",
+    title: "O próximo nível da sua formação técnica.",
+    desc: "Você já domina o básico. A Especialização em Neurogastronomia de Chás e Ervas é o aprofundamento científico que poucos profissionais têm — e que transforma a forma como você trabalha.",
+    program: "Especialização em Neurogastronomia de Chás e Ervas",
+    tagline: "Para profissionais que querem dominar a ciência do chá",
+    includes: ["Neurogastronomia", "Fitoquímica aplicada", "Metodologia científica"],
+    price: "R$ 1.997",
+    cta: "Quero me especializar",
+    secondary: [
+      { name: "Tea Mind Sensory AI + Blend AI", price: "Consulte" },
+      { name: "Eventos · Harmonização", price: "R$ 1.530 cada" },
+    ],
+    note: "Exclusivo para profissionais certificados do universo do chá.",
+  },
+  prof_ferramentas_eventos: {
+    badge: "Para profissionais do chá",
+    title: "Transforme seu conhecimento em experiências que as pessoas pagam para viver.",
+    desc: "Como profissional, você tem o conteúdo. Os programas de Eventos e Harmonização te dão a estrutura e o formato para monetizar esse conhecimento com elegância.",
+    program: "Eventos de Chá + Harmonização",
+    tagline: "Formatos premium para profissionais",
+    includes: ["Estrutura de eventos", "Harmonização avançada", "Precificação e curadoria"],
+    price: "R$ 1.530 cada",
+    cta: "Quero criar experiências",
+    secondary: [
+      { name: "Tea Mind Sensory AI", price: "Consulte" },
+      { name: "Especialização Neurogastronomia", price: "R$ 1.997" },
+    ],
+    note: "Disponível para profissionais certificados.",
+  },
+  prof_marca_default: {
+    badge: "Laboratório de Marcas",
+    title: "Você tem o conhecimento.\nAgora é hora de ter a marca.",
+    desc: "Como profissional do chá, você já tem a base técnica para criar algo original. O Laboratório de Marcas te dá o caminho para transformar esse conhecimento em uma marca real — com posicionamento, produto e estratégia.",
+    program: "Tea Mind Laboratório de Marcas de Chá",
+    tagline: "Tea Blender + Onboarding + Mentoria",
+    includes: ["Curso Tea Blender", "Onboarding estratégico", "Mentoria individual", "Comunidade"],
+    price: "R$ 4.500",
+    cta: "Quero construir minha marca",
+    secondary: [{ name: "Curso Tea Blender avulso", price: "R$ 3.500" }],
+    note: "O Laboratório vai além do curso — você sai com marca estruturada, não apenas com conhecimento técnico.",
+  },
+  prof_negocio_estrutura: {
+    badge: "Reestruturação",
+    title: "Seu negócio precisa de estratégia,\nnão de mais esforço.",
+    desc: "Você já provou que tem um negócio. Agora precisa reorganizar o que está funcionando, cortar o que está te custando e construir o que vai te levar para o próximo nível.",
+    program: "Tea Mind Reestruturação de Negócios do Chá",
+    tagline: "Mentoria intensiva para negócios de chá que precisam crescer",
+    includes: ["Diagnóstico completo", "Mentoria individual", "Posicionamento", "Plano de crescimento"],
+    price: "R$ 4.500",
+    cta: "Quero reestruturar meu negócio",
+    secondary: [{ name: "Tea Mind Business AI", price: "Consulte" }],
+    note: "Exclusivo para quem já tem um negócio de chá rodando — mesmo que travado.",
+  },
+  prof_negocio_escala: {
+    badge: "Arquitetura do Negócio",
+    title: "Você está pronta para construir\nalgo que dure décadas.",
+    desc: "Você já sabe que funciona. Agora é sobre arquitetura: modelo de negócio, escalabilidade, posicionamento premium e construção de algo que vai muito além do que você tem hoje.",
+    program: "Tea Mind Arquitetura do Negócio do Chá",
+    tagline: "Acesso completo ao ecossistema Tea Mind + Mentoria",
+    includes: ["Todos os cursos", "Todos os agentes de IA", "Mentoria premium", "Think Tank", "Comunidade"],
+    price: "R$ 10.000",
+    cta: "Quero arquitetar meu negócio",
+    secondary: [],
+    note: "O programa mais completo do Tea Mind — para quem tem visão de longo prazo.",
+  },
+  estud_profissao_default: {
+    badge: "Experiências com Chá",
+    title: "Seu próximo passo é se tornar\numa profissional do chá.",
+    desc: "Você está no caminho certo. O Tea Mind Experiências com Chá te dá a formação completa — técnica, prática e estratégica — para você atuar com autoridade e criar experiências que transformam.",
+    program: "Tea Mind Experiências com Chá",
+    tagline: "Sommelier de Chá + Onboarding + Mentoria",
+    includes: ["Curso Sommelier de Chá", "Onboarding estratégico", "Mentoria individual", "Comunidade"],
+    price: "R$ 4.500",
+    cta: "Quero me tornar profissional",
+    secondary: [
+      { name: "Curso Sommelier avulso", price: "R$ 3.500" },
+      { name: "A Xícara de Chá Perfeita (básico)", price: "R$ 297" },
+    ],
+    note: "Se você já fez algum curso de chá, a mentoria vai integrar o que você sabe ao que precisa construir.",
+  },
+  estud_produto_default: {
+    badge: "Laboratório de Marcas",
+    title: "Da formação à marca.\nEsse é o próximo capítulo.",
+    desc: "Você está estudando chá — agora é hora de criar algo seu. O Laboratório de Marcas te dá formação técnica em blends e a estrutura estratégica para transformar isso em marca real.",
+    program: "Tea Mind Laboratório de Marcas de Chá",
+    tagline: "Tea Blender + Onboarding + Mentoria",
+    includes: ["Curso Tea Blender", "Onboarding estratégico", "Mentoria individual", "Comunidade"],
+    price: "R$ 4.500",
+    cta: "Quero criar minha marca",
+    secondary: [
+      { name: "Curso Tea Blender avulso", price: "R$ 3.500" },
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47" },
+    ],
+    note: "Você já tem parte do caminho. O Laboratório coloca tudo junto com direção.",
+  },
+  estud_negocio_confusa: {
+    badge: "Sprint de Negócios",
+    title: "Você precisa de clareza\nantes de qualquer coisa.",
+    desc: "Antes de investir em formação ou em estrutura, você precisa saber o que faz sentido pra você. O Sprint te dá isso em 30 dias — com base, direção e o começo do seu plano real.",
+    program: "Tea Mind Sprint de Negócios do Chá",
+    tagline: "XCP + Onboarding + Mentoria + Livro + 30 dias Business AI",
+    includes: ["A Xícara de Chá Perfeita", "Onboarding", "Mentoria", "Livro Como Criar Sua Empresa", "30 dias Business AI"],
+    price: "R$ 3.500",
+    cta: "Quero clareza agora",
+    secondary: [
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47" },
+      { name: "A Xícara de Chá Perfeita", price: "R$ 297" },
+    ],
+    note: "Você não está atrasada. Está exatamente no momento certo para esse programa.",
+  },
+  estud_negocio_direcao: {
+    badge: "Sprint de Negócios",
+    title: "Você tem visão.\nAgora precisa de estrutura.",
+    desc: "Você sabe onde quer chegar — falta o caminho. O Sprint condensa em 30 dias a base técnica, o plano de negócio e a mentoria para você sair com clareza e os primeiros passos concretos.",
+    program: "Tea Mind Sprint de Negócios do Chá",
+    tagline: "XCP + Onboarding + Mentoria + Livro + 30 dias Business AI",
+    includes: ["A Xícara de Chá Perfeita", "Onboarding", "Mentoria", "Livro Como Criar Sua Empresa", "30 dias Business AI"],
+    price: "R$ 3.500",
+    cta: "Quero estruturar meu negócio",
+    secondary: [{ name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47" }],
+    note: "O Sprint é o ponto de inflexão entre a ideia e o negócio real.",
+  },
+  inic_profissao_default: {
+    badge: "Experiências com Chá",
+    title: "O chá pode ser\no próximo capítulo da sua carreira.",
+    desc: "Você ainda não é do setor — e tudo bem. O Tea Mind Experiências com Chá foi criado para transformar quem ama chá em profissional. Com formação completa, mentoria e comunidade.",
+    program: "Tea Mind Experiências com Chá",
+    tagline: "Sommelier de Chá + Onboarding + Mentoria",
+    includes: ["Curso Sommelier de Chá", "Onboarding estratégico", "Mentoria individual", "Comunidade"],
+    price: "R$ 4.500",
+    cta: "Quero iniciar minha jornada",
+    secondary: [
+      { name: "Curso Sommelier avulso", price: "R$ 3.500" },
+      { name: "A Xícara de Chá Perfeita (primeiros passos)", price: "R$ 297" },
+    ],
+    note: "Se você nunca estudou chá formalmente, o programa inclui tudo que você precisa.",
+  },
+  inic_produto_default: {
+    badge: "Laboratório de Marcas",
+    title: "Da vontade à marca.\nEsse é o caminho.",
+    desc: "Você quer criar algo no mundo do chá. O Laboratório de Marcas te dá formação técnica em formulação de blends e a estrutura estratégica para transformar isso em marca, produto e negócio.",
+    program: "Tea Mind Laboratório de Marcas de Chá",
+    tagline: "Tea Blender + Onboarding + Mentoria",
+    includes: ["Curso Tea Blender", "Onboarding estratégico", "Mentoria individual", "Comunidade"],
+    price: "R$ 4.500",
+    cta: "Quero criar minha marca",
+    secondary: [
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47" },
+      { name: "A Xícara de Chá Perfeita", price: "R$ 297" },
+    ],
+    note: "Você não precisa saber nada sobre chá para começar — o Laboratório te traz do zero ao produto.",
+  },
+  inic_negocio_default: {
+    badge: "Sprint de Negócios",
+    title: "Antes de construir,\nvocê precisa saber o que construir.",
+    desc: "Ter uma visão de negócio é o começo. O Sprint te dá a base de conhecimento sobre chá, a clareza sobre o mercado e o plano para transformar essa visão em algo concreto.",
+    program: "Tea Mind Sprint de Negócios do Chá",
+    tagline: "XCP + Onboarding + Mentoria + Livro + 30 dias Business AI",
+    includes: ["A Xícara de Chá Perfeita", "Onboarding", "Mentoria", "Livro Como Criar Sua Empresa", "30 dias Business AI"],
+    price: "R$ 3.500",
+    cta: "Quero começar com estratégia",
+    secondary: [
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47" },
+      { name: "A Xícara de Chá Perfeita", price: "R$ 297" },
+    ],
+    note: "O mercado de chá no Brasil ainda está sendo construído — quem entra agora, com método, tem uma vantagem real.",
+  },
+  default: {
+    badge: "Diagnóstico",
+    title: "Seu próximo passo no universo do chá.",
+    desc: "Com base nas suas respostas, identificamos o programa mais adequado para o seu momento.",
+    program: "Tea Mind Experiências com Chá",
+    tagline: "Sommelier de Chá + Onboarding + Mentoria",
+    includes: ["Curso completo", "Onboarding", "Mentoria"],
+    price: "R$ 4.500",
+    cta: "Quero conhecer o programa",
+    secondary: [],
+    note: "",
+  },
+};
+
+// --- Routing ---
+
+export function getProgram(state: DiagnosticState): ProgramData {
+  const a = state.answers;
+  const rel = a.s1;
+  const int = a.s2;
+  const con = a.s3;
+  const comp = a.s4;
+  const inv = a.inv;
+
+  if (rel === "profissional") {
+    if (int === "prof_ferramentas") {
+      if (con === "ia") return programs.prof_ferramentas_ia;
+      if (con === "esp") return programs.prof_ferramentas_esp;
+      if (con === "eventos") return programs.prof_ferramentas_eventos;
     }
-
-    // L2 = 1 → Experiências / Serviços
-    if (l2 === 1) {
-      const main = programs.experiencias;
-      const alts = withinBudget(main) ? [programs.sommelier] : [programs.sommelier];
-
-      return {
-        profile: "profissional_experiencias",
-        moment: "Você quer criar experiências e serviços com chá — um dos caminhos mais ricos e diferenciados do mercado.",
-        nextStep: "O próximo passo é desenvolver metodologia e repertório para criar experiências profissionais com chá.",
-        mainProgram: withinBudget(main) ? main : programs.sommelier,
-        alternatives: filterAlts(alts.filter((a) => a.name !== (withinBudget(main) ? main : programs.sommelier).name)),
-        authorityLine: "Mais de centenas de profissionais já passaram pelas formações do Tea Mind.",
-      };
-    }
-
-    // L2 = 2 → Produtos
-    if (l2 === 2) {
-      const main = l3 === 0 ? programs.tea_blender : programs.lab_marcas;
-      const alt = l3 === 0 ? programs.lab_marcas : programs.tea_blender;
-
-      return {
-        profile: "profissional_produto",
-        moment: "Você quer desenvolver produtos e blends de chá. Esse é um caminho que exige tanto criatividade quanto método.",
-        nextStep: l3 === 0
-          ? "O próximo passo é aprender a criar blends com técnica e desenvolver seu repertório de produto."
-          : "O próximo passo é estruturar sua linha autoral de chás com identidade e viabilidade comercial.",
-        mainProgram: withinBudget(main) ? main : alt,
-        alternatives: filterAlts([withinBudget(main) ? alt : main].filter((a) => a.name !== (withinBudget(main) ? main : alt).name)),
-        authorityLine: "O Tea Mind Business Hub já formou criadores de produtos que hoje têm suas próprias linhas no mercado.",
-      };
-    }
-
-    // L2 = 3 → Negócio
-    if (l2 === 3) {
-      let main: Program;
-      let alts: Program[] = [];
-
-      if (l3 === 0 || l3 === 1) {
-        // ideia ou projeto
-        main = programs.sprint;
-        alts = [programs.reestruturacao];
-      } else if (l3 === 2) {
-        // já tem vendas
-        main = programs.reestruturacao;
-        alts = [programs.arquitetura];
-      } else {
-        // algo maior
-        main = programs.arquitetura;
-        alts = [programs.reestruturacao];
-      }
-
-      if (!withinBudget(main) && alts.some(withinBudget)) {
-        const swap = alts.find(withinBudget)!;
-        alts = [main, ...alts.filter((a) => a.name !== swap.name)];
-        main = swap;
-      }
-
-      return {
-        profile: "profissional_negocio",
-        moment: "Você é um profissional que quer estruturar ou expandir um negócio no mercado de chá.",
-        nextStep: l3 <= 1
-          ? "O próximo passo é ganhar direção estratégica e definir seu modelo de negócio."
-          : l3 === 2
-            ? "O próximo passo é reorganizar a estratégia e estrutura do que você já construiu."
-            : "O próximo passo é construir seu negócio com acompanhamento profissional — da arquitetura estratégica até a operação.",
-        mainProgram: main,
-        alternatives: filterAlts(alts),
-        authorityLine: "O Tea Mind Business Hub acompanha empreendedores na construção de negócios reais no mercado de chá.",
-      };
+    if (int === "prof_marca") return programs.prof_marca_default;
+    if (int === "prof_negocio") {
+      if (con === "escala" || comp === "comp_escala" || inv === "inv_alto") return programs.prof_negocio_escala;
+      return programs.prof_negocio_estrutura;
     }
   }
 
-  // ========================================
-  // INICIANTE
-  // ========================================
+  if (rel === "estudando") {
+    if (int === "estud_profissao") return programs.estud_profissao_default;
+    if (int === "estud_produto") return programs.estud_produto_default;
+    if (int === "estud_negocio") {
+      if (con === "direcao") return programs.estud_negocio_direcao;
+      return programs.estud_negocio_confusa;
+    }
+  }
 
-  // L2 = 0 → Aprender sobre chá
-  if (l2 === 0) {
+  if (rel === "iniciante") {
+    if (int === "inic_profissao") return programs.inic_profissao_default;
+    if (int === "inic_produto") return programs.inic_produto_default;
+    if (int === "inic_negocio") {
+      if (comp === "comp_escala" || inv === "inv_alto") return programs.prof_negocio_escala;
+      return programs.inic_negocio_default;
+    }
+  }
+
+  return programs.default;
+}
+
+// --- Entry Result (low investment) ---
+
+export function buildEntryResult(state: DiagnosticState): EntryResult {
+  const rel = state.answers.s1;
+  const inv = state.answers.inv;
+
+  const livro: EntryProduct = {
+    name: "Livro: Como Criar Sua Empresa de Chá",
+    price: "R$ 47",
+    desc: "O mapa completo do mercado de chá em formato acessível. Ideal para entender o setor antes de qualquer investimento maior.",
+    cta: "Quero o livro",
+  };
+  const xcp: EntryProduct = {
+    name: "A Xícara de Chá Perfeita",
+    price: "R$ 297",
+    desc: "Curso introdutório ao universo do chá. A base que qualquer pessoa precisa antes de empreender ou atuar na área.",
+    cta: "Quero começar",
+  };
+
+  if (rel === "profissional") {
     return {
-      profile: "iniciante_aprendiz",
-      moment: "Você está no início da sua jornada no universo do chá. É um momento de descoberta, curiosidade e exploração.",
-      nextStep: "O próximo passo é construir uma base sólida — entender o universo do chá antes de decidir uma direção.",
-      mainProgram: programs.xicara,
-      alternatives: filterAlts([programs.livro]),
-      authorityLine: "O Tea Mind Business Hub acompanha pessoas em todos os estágios da jornada no mercado de chá.",
+      title: "Você já é profissional — o passo certo agora é o mais acessível.",
+      desc: "Com o seu perfil, a melhor estratégia com investimento menor é aprofundar conhecimento de negócio antes de um programa completo.",
+      cards: inv === "inv_entrada" ? [livro] : [livro, xcp],
+      bridge: "O Livro Como Criar Sua Empresa de Chá foi pensado para profissionais que querem entender o mercado antes de investir em um programa maior. É o prólogo inteligente.",
     };
   }
 
-  // L2 = 1 → Trabalhar com chá
-  if (l2 === 1) {
-    const main = withinBudget(programs.experiencias) ? programs.experiencias : programs.sommelier;
-    const alt = main.name === programs.experiencias.name ? programs.sommelier : programs.experiencias;
-
+  if (rel === "estudando") {
     return {
-      profile: "iniciante_profissional",
-      moment: "Você quer transformar seu interesse pelo chá em atuação profissional. Esse é um passo importante.",
-      nextStep: "O próximo passo é desenvolver repertório profissional e aprender como aplicar o chá em experiências, atendimento ou projetos.",
-      mainProgram: main,
-      alternatives: filterAlts([alt]),
-      authorityLine: "Mais de centenas de profissionais já passaram pelas formações do Tea Mind.",
+      title: "Ótimo começo — esse é o passo certo para o seu momento.",
+      desc: "Antes de um programa completo, consolidar sua base de conhecimento é o movimento mais inteligente que você pode fazer agora.",
+      cards: inv === "inv_entrada" ? [livro] : [xcp, livro],
+      bridge: "A Xícara de Chá Perfeita é o curso que coloca todo mundo na mesma página. Depois dele, o caminho para o programa certo fica muito mais claro.",
     };
   }
 
-  // L2 = 2 → Usar chá na profissão atual
-  if (l2 === 2) {
-    return {
-      profile: "iniciante_profissional",
-      moment: "Você quer integrar o chá à sua atuação profissional atual — uma forma inteligente de diferenciar seu trabalho.",
-      nextStep: "O próximo passo é aprender a usar o chá como ferramenta profissional dentro do seu campo de atuação.",
-      mainProgram: withinBudget(programs.experiencias) ? programs.experiencias : programs.sommelier,
-      alternatives: filterAlts([programs.sommelier, programs.xicara].filter((p) => p.name !== (withinBudget(programs.experiencias) ? programs.experiencias : programs.sommelier).name)),
-      authorityLine: "O Tea Mind Business Hub forma profissionais que usam o chá como diferencial.",
-    };
-  }
-
-  // L2 = 3 → Produtos
-  if (l2 === 3) {
-    const main = l3 === 0 ? programs.tea_blender : programs.lab_marcas;
-    const alt = l3 === 0 ? programs.lab_marcas : programs.tea_blender;
-
-    return {
-      profile: "iniciante_produto",
-      moment: "Você quer criar produtos ou uma marca de chá. Esse é um caminho empolgante que mistura criatividade e empreendedorismo.",
-      nextStep: l3 === 0
-        ? "O próximo passo é aprender a criar blends com técnica e desenvolver seu repertório."
-        : "O próximo passo é estruturar sua marca com identidade e viabilidade comercial.",
-      mainProgram: withinBudget(main) ? main : alt,
-      alternatives: filterAlts([withinBudget(main) ? alt : main].filter((a) => a.name !== (withinBudget(main) ? main : alt).name)),
-      authorityLine: "O Tea Mind Business Hub já formou criadores que hoje têm suas próprias marcas no mercado.",
-    };
-  }
-
-  // L2 = 4 → Negócio
-  if (l2 === 4) {
-    if (l3 === 0) {
-      // Não tem ideia clara
-      return {
-        profile: "iniciante_negocio",
-        moment: "Você quer empreender no mercado de chá, mas ainda não tem clareza sobre o modelo ou por onde começar.",
-        nextStep: "O próximo passo é ganhar direção estratégica — entender qual modelo faz sentido e como estruturar seu projeto.",
-        mainProgram: withinBudget(programs.sprint) ? programs.sprint : programs.livro,
-        alternatives: filterAlts([programs.livro]),
-        authorityLine: "O Tea Mind Business Hub acompanha empreendedores desde a ideia até a operação no mercado de chá.",
-      };
-    }
-    // Sim, tem ideia
-    const main = withinBudget(programs.sprint) ? programs.sprint : programs.livro;
-    return {
-      profile: "iniciante_negocio",
-      moment: "Você tem uma ideia de negócio no mercado de chá e está pronto para estruturar seu projeto.",
-      nextStep: "O próximo passo é transformar essa ideia em um projeto com estratégia, modelo e plano de ação.",
-      mainProgram: main,
-      alternatives: filterAlts([programs.arquitetura, programs.reestruturacao].filter((p) => p.name !== main.name)),
-      authorityLine: "O Tea Mind Business Hub acompanha empreendedores desde a ideia até a operação no mercado de chá.",
-    };
-  }
-
-  // Fallback — should never happen, but safe
   return {
-    profile: "iniciante_aprendiz",
-    moment: "Você está explorando o universo do chá.",
-    nextStep: "O próximo passo é construir uma base sólida.",
-    mainProgram: programs.xicara,
-    alternatives: [],
-    authorityLine: "O Tea Mind Business Hub acompanha pessoas em todos os estágios da jornada no mercado de chá.",
+    title: "Todo grande projeto começa com um primeiro passo honesto.",
+    desc: "Antes de entrar no mercado de chá, entender como ele funciona é o investimento mais inteligente — e acessível — que você pode fazer hoje.",
+    cards: inv === "inv_entrada" ? [livro] : [xcp, livro],
+    bridge: "Muita gente entra no mercado de chá sem entender como ele funciona. O Livro e o curso XCP existem exatamente para evitar isso — e te colocar no caminho certo desde o começo.",
   };
 }
 
-// ============================================================
-// PROFILE LABELS
-// ============================================================
-
-export function getProfileLabel(profile: Profile): string {
-  const labels: Record<Profile, string> = {
-    profissional_especializacao: "Profissional em Especialização",
-    profissional_experiencias: "Profissional de Experiências",
-    profissional_produto: "Profissional Criador de Produto",
-    profissional_negocio: "Empreendedor do Chá",
-    futuro_profissional: "Futuro Profissional do Chá",
-    iniciante_aprendiz: "Explorador do Chá",
-    iniciante_profissional: "Futuro Profissional do Chá",
-    iniciante_produto: "Criador de Produto",
-    iniciante_negocio: "Empreendedor em Definição",
-  };
-  return labels[profile];
+export function createInitialState(): DiagnosticState {
+  return { history: [], answers: {}, currentScreen: "s1" };
 }
