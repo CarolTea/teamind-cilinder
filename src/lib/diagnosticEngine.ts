@@ -622,11 +622,36 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   };
 
   if (rel === "profissional") {
+    const sensoryAI: EntryProduct = {
+      name: "Tea Mind | Sensory AI",
+      price: "R$ 75/mês",
+      desc: "Inteligência artificial para análise sensorial de chás. Descreva aromas, sabores e perfis com precisão profissional.",
+      cta: "Conhecer a IA",
+    };
+    const blenderAI: EntryProduct = {
+      name: "Tea Mind | Blender AI",
+      price: "R$ 75/mês",
+      desc: "IA para criação e harmonização de blends. Monte combinações únicas com sugestões inteligentes baseadas em perfis sensoriais.",
+      cta: "Conhecer a IA",
+    };
+    const businessAI: EntryProduct = {
+      name: "Tea Mind | Business AI",
+      price: "R$ 75/mês",
+      desc: "IA estratégica para o seu negócio de chá. Precificação, cardápio, posicionamento e planejamento com inteligência de mercado.",
+      cta: "Conhecer a IA",
+    };
+    const comboAI: EntryProduct = {
+      name: "Combo 3 IAs — Plano Anual",
+      price: "R$ 998/ano",
+      desc: "Acesso completo às três inteligências artificiais com economia significativa. O kit profissional completo para quem vive de chá.",
+      cta: "Quero o combo",
+    };
+
     return {
-      title: "Você já é profissional — o passo certo agora é o mais acessível.",
-      desc: "Com o seu perfil, a melhor estratégia com investimento menor é aprofundar conhecimento de negócio antes de um programa completo.",
-      cards: inv === "inv_entrada" ? [livro] : [livro, xcp],
-      bridge: "O Livro Como Criar Sua Empresa de Chá foi pensado para profissionais que querem entender o mercado antes de investir em um programa maior. É o prólogo inteligente.",
+      title: "Ferramentas de IA para ampliar sua atuação profissional.",
+      desc: "Com o seu perfil, a melhor estratégia com investimento acessível é usar inteligência artificial para potencializar o que você já sabe fazer.",
+      cards: inv === "inv_entrada" ? [sensoryAI, blenderAI, businessAI] : [comboAI, sensoryAI, blenderAI, businessAI],
+      bridge: "As IAs do Tea Mind foram projetadas para profissionais do chá. Elas não substituem seu conhecimento — ampliam ele com velocidade e precisão.",
     };
   }
 
