@@ -18,7 +18,8 @@ interface LeadCaptureProps {
 export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [whatsapp, setWhatsapp] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; email?: string; whatsapp?: string }>({});
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
