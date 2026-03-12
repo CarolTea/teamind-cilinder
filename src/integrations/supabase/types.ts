@@ -14,7 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      diagnostic_leads: {
+        Row: {
+          answers: Json
+          created_at: string
+          email: string
+          id: string
+          name: string
+          recommended_profile: string | null
+          recommended_program: string | null
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          recommended_profile?: string | null
+          recommended_program?: string | null
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          recommended_profile?: string | null
+          recommended_program?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
