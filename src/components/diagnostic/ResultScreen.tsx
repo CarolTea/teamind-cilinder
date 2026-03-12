@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Leaf, ExternalLink, RotateCcw } from "lucide-react";
+import { ArrowRight, ExternalLink, RotateCcw } from "lucide-react";
 import type { DiagnosticResult, Program } from "@/lib/diagnosticEngine";
 import { getProfileLabel } from "@/lib/diagnosticEngine";
+import teaHubLogoGold from "@/assets/tea-hub-logo-gold.png";
 
 interface ResultScreenProps {
   result: DiagnosticResult;
@@ -71,9 +72,7 @@ export default function ResultScreen({ result, userName, onRestart }: ResultScre
             Tea Mind Business Hub
           </span>
           <div className="mt-6 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-              <Leaf className="h-7 w-7 text-primary" />
-            </div>
+            <img src={teaHubLogoGold} alt="Tea Mind Business Hub" className="h-14 w-auto" />
           </div>
           <h2 className="mt-4 font-display text-3xl font-semibold text-foreground md:text-4xl">
             {firstName}, aqui está seu diagnóstico

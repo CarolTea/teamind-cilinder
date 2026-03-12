@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getStep, getNextLevel, getInterstitial, estimateTotalSteps, type Answer } from "@/lib/diagnosticEngine";
+import teaHubLogo from "@/assets/tea-hub-logo.png";
 
 interface ConversationalFlowProps {
   onComplete: (answers: Answer[]) => void;
@@ -120,9 +121,7 @@ export default function ConversationalFlow({ onComplete }: ConversationalFlowPro
     <div className="flex min-h-screen flex-col">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border/50 px-6 py-4">
-        <span className="font-body text-xs tracking-widest uppercase text-muted-foreground">
-          Tea Mind Business Hub
-        </span>
+        <img src={teaHubLogo} alt="Tea Mind Business Hub" className="h-10 w-auto" />
         <div className="flex items-center gap-2">
           {Array.from({ length: totalSteps }).map((_, i) => (
             <div

@@ -6,41 +6,41 @@
 
 @layer base {
   :root {
-    --background: 30 25% 97%;
-    --foreground: 30 10% 12%;
+    --background: 40 33% 93%;
+    --foreground: 150 22% 14%;
 
-    --card: 30 20% 95%;
-    --card-foreground: 30 10% 12%;
+    --card: 40 28% 91%;
+    --card-foreground: 150 22% 14%;
 
-    --popover: 30 25% 97%;
-    --popover-foreground: 30 10% 12%;
+    --popover: 40 33% 93%;
+    --popover-foreground: 150 22% 14%;
 
-    --primary: 152 28% 28%;
-    --primary-foreground: 40 30% 96%;
+    --primary: 150 22% 14%;
+    --primary-foreground: 40 33% 93%;
 
-    --secondary: 35 30% 90%;
-    --secondary-foreground: 30 10% 20%;
+    --secondary: 38 20% 86%;
+    --secondary-foreground: 150 22% 14%;
 
-    --muted: 35 20% 92%;
-    --muted-foreground: 30 8% 46%;
+    --muted: 38 18% 88%;
+    --muted-foreground: 150 10% 40%;
 
-    --accent: 38 45% 62%;
-    --accent-foreground: 30 10% 12%;
+    --accent: 38 46% 57%;
+    --accent-foreground: 150 22% 14%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 30 15% 88%;
-    --input: 30 15% 85%;
-    --ring: 152 28% 28%;
+    --border: 38 18% 84%;
+    --input: 38 18% 80%;
+    --ring: 150 22% 14%;
 
     --radius: 0.75rem;
 
-    --tea-gold: 38 45% 62%;
-    --tea-cream: 40 30% 96%;
-    --tea-dark: 30 10% 12%;
-    --tea-green: 152 28% 28%;
-    --tea-green-light: 152 20% 42%;
+    --tea-gold: 38 46% 57%;
+    --tea-cream: 40 33% 93%;
+    --tea-dark: 150 22% 14%;
+    --tea-green: 150 22% 14%;
+    --tea-green-light: 150 16% 36%;
     --tea-warm: 25 35% 50%;
 
     --sidebar-background: 0 0% 98%;
@@ -54,33 +54,33 @@
   }
 
   .dark {
-    --background: 30 10% 8%;
-    --foreground: 40 30% 96%;
+    --background: 210 20% 8%;
+    --foreground: 40 33% 93%;
 
-    --card: 30 10% 12%;
-    --card-foreground: 40 30% 96%;
+    --card: 210 18% 12%;
+    --card-foreground: 40 33% 93%;
 
-    --popover: 30 10% 8%;
-    --popover-foreground: 40 30% 96%;
+    --popover: 210 20% 8%;
+    --popover-foreground: 40 33% 93%;
 
-    --primary: 152 28% 40%;
-    --primary-foreground: 40 30% 96%;
+    --primary: 150 22% 36%;
+    --primary-foreground: 40 33% 93%;
 
-    --secondary: 30 10% 18%;
-    --secondary-foreground: 40 30% 96%;
+    --secondary: 210 14% 18%;
+    --secondary-foreground: 40 33% 93%;
 
-    --muted: 30 10% 18%;
-    --muted-foreground: 30 15% 60%;
+    --muted: 210 14% 18%;
+    --muted-foreground: 210 10% 55%;
 
-    --accent: 38 45% 52%;
-    --accent-foreground: 40 30% 96%;
+    --accent: 38 46% 50%;
+    --accent-foreground: 40 33% 93%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 30 10% 20%;
-    --input: 30 10% 20%;
-    --ring: 152 28% 40%;
+    --border: 210 14% 20%;
+    --input: 210 14% 20%;
+    --ring: 150 22% 36%;
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
