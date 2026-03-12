@@ -1,13 +1,14 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Leaf, ExternalLink } from "lucide-react";
+import { ArrowRight, Leaf, ExternalLink, RotateCcw } from "lucide-react";
 import type { DiagnosticResult, Program } from "@/lib/diagnosticEngine";
 import { getProfileLabel } from "@/lib/diagnosticEngine";
 
 interface ResultScreenProps {
   result: DiagnosticResult;
   userName: string;
+  onRestart?: () => void;
 }
 
 function ProgramCard({ program, isPrimary }: { program: Program; isPrimary?: boolean }) {
@@ -49,7 +50,7 @@ function ProgramCard({ program, isPrimary }: { program: Program; isPrimary?: boo
   );
 }
 
-export default function ResultScreen({ result, userName }: ResultScreenProps) {
+export default function ResultScreen({ result, userName, onRestart }: ResultScreenProps) {
   const firstName = userName.split(" ")[0];
 
   return (
@@ -159,6 +160,17 @@ export default function ResultScreen({ result, userName }: ResultScreenProps) {
           transition={{ delay: 1.3 }}
           className="mt-16 border-t border-border/50 pt-8 text-center"
         >
+          {onRestart && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onRestart}
+              className="mb-6 font-body text-muted-foreground"
+            >
+              <RotateCcw className="mr-2 h-3.5 w-3.5" />
+              Refazer diagnóstico
+            </Button>
+          )}
           <p className="font-body text-xs tracking-widest uppercase text-muted-foreground">
             Tea Mind Business Hub
           </p>
