@@ -7,32 +7,34 @@ import { z } from "zod";
 const leadSchema = z.object({
   name: z.string().trim().min(2, "Por favor, informe seu nome").max(100),
   email: z.string().trim().email("Informe um email válido").max(255),
+  whatsapp: z.string().trim().min(10, "Informe um WhatsApp válido").max(20),
 });
 
 interface LeadCaptureProps {
-  onSubmit: (name: string, email: string) => void;
+  onSubmit: (name: string, email: string, whatsapp: string) => void;
   isLoading?: boolean;
 }
 
 export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [whatsapp, setWhatsapp] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; email?: string; whatsapp?: string }>({});
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = leadSchema.safeParse({ name, email });
+    const result = leadSchema.safeParse({ name, email, whatsapp });
     if (!result.success) {
-      const fieldErrors: { name?: string; email?: string } = {};
+      const fieldErrors: { name?: string; email?: string; whatsapp?: string } = {};
       result.error.issues.forEach((issue) => {
-        const field = issue.path[0] as "name" | "email";
+        const field = issue.path[0] as "name" | "email" | "whatsapp";
         fieldErrors[field] = issue.message;
       });
       setErrors(fieldErrors);
       return;
     }
     setErrors({});
-    onSubmit(result.data.name, result.data.email);
+    onSubmit(result.data.name, result.data.email, result.data.whatsapp);
   };
 
   return (
@@ -86,6 +88,19 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
             />
             {errors.email && (
               <p className="mt-1 text-sm text-destructive">{errors.email}</p>
+            )}
+          </div>
+          <div>
+            <Input
+              type="tel"
+              placeholder="Seu WhatsApp (com DDD)"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value.replace(/[^0-9+\-() ]/g, ""))}
+              className="h-12 rounded-xl font-body"
+              maxLength={20}
+            />
+            {errors.whatsapp && (
+              <p className="mt-1 text-sm text-destructive">{errors.whatsapp}</p>
             )}
           </div>
           <Button

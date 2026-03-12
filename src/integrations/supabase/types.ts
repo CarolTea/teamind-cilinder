@@ -23,6 +23,7 @@ export type Database = {
           name: string
           recommended_profile: string | null
           recommended_program: string | null
+          whatsapp: string | null
         }
         Insert: {
           answers?: Json
@@ -32,6 +33,7 @@ export type Database = {
           name: string
           recommended_profile?: string | null
           recommended_program?: string | null
+          whatsapp?: string | null
         }
         Update: {
           answers?: Json
@@ -41,6 +43,7 @@ export type Database = {
           name?: string
           recommended_profile?: string | null
           recommended_program?: string | null
+          whatsapp?: string | null
         }
         Relationships: []
       }
