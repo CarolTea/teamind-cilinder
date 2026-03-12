@@ -28,13 +28,13 @@ const Index = () => {
     setUserName(name);
 
     try {
-      await supabase.from("diagnostic_leads").insert({
+      await supabase.from("diagnostic_leads").insert([{
         name,
         email,
-        answers: answers as unknown as Record<string, unknown>,
+        answers: answers as unknown as import("@/integrations/supabase/types").Json,
         recommended_profile: result.profile,
         recommended_program: result.mainProgram.name,
-      });
+      }]);
     } catch (err) {
       console.error("Failed to save lead:", err);
     }
