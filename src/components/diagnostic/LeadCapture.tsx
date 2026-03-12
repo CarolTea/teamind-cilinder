@@ -34,7 +34,7 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
       return;
     }
     setErrors({});
-    onSubmit(result.data.name, result.data.email);
+    onSubmit(result.data.name, result.data.email, result.data.whatsapp);
   };
 
   return (
