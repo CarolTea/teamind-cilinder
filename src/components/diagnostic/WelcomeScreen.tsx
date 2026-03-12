@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Leaf } from "lucide-react";
+import teaHubLogo from "@/assets/tea-hub-logo.png";
 
 interface WelcomeScreenProps {
   onStart: () => void;
@@ -21,9 +21,7 @@ export default function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         className="max-w-lg"
       >
         <div className="mb-8 flex justify-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <Leaf className="h-8 w-8 text-primary" />
-          </div>
+          <img src={teaHubLogo} alt="Tea Mind Business Hub" className="h-20 w-auto" />
         </div>
 
         <h1 className="mb-4 font-display text-4xl font-semibold tracking-tight text-foreground md:text-5xl lg:text-6xl">

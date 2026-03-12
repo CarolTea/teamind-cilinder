@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getStep, getNextLevel, getInterstitial, estimateTotalSteps, type Answer } from "@/lib/diagnosticEngine";
+import teaHubLogo from "@/assets/tea-hub-logo.png";
 
 interface ConversationalFlowProps {
   onComplete: (answers: Answer[]) => void;
