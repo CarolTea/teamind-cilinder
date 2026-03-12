@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Leaf, ExternalLink } from "lucide-react";
+import { ArrowRight, Leaf, ExternalLink, RotateCcw } from "lucide-react";
 import type { DiagnosticResult, Program } from "@/lib/diagnosticEngine";
 import { getProfileLabel } from "@/lib/diagnosticEngine";
 
