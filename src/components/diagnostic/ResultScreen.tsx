@@ -160,6 +160,17 @@ export default function ResultScreen({ result, userName, onRestart }: ResultScre
           transition={{ delay: 1.3 }}
           className="mt-16 border-t border-border/50 pt-8 text-center"
         >
+          {onRestart && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onRestart}
+              className="mb-6 font-body text-muted-foreground"
+            >
+              <RotateCcw className="mr-2 h-3.5 w-3.5" />
+              Refazer diagnóstico
+            </Button>
+          )}
           <p className="font-body text-xs tracking-widest uppercase text-muted-foreground">
             Tea Mind Business Hub
           </p>

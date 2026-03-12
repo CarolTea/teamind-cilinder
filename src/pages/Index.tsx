@@ -63,7 +63,7 @@ const Index = () => {
           <LeadCapture key="lead" onSubmit={handleLeadSubmit} isLoading={isSubmitting} />
         )}
         {stage === "result" && result && (
-          <ResultScreen key="result" result={result} userName={userName} />
+          <ResultScreen key="result" result={result} userName={userName} onRestart={handleRestart} />
         )}
       </AnimatePresence>
     </div>
