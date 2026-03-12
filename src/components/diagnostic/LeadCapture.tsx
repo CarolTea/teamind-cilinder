@@ -11,7 +11,7 @@ const leadSchema = z.object({
 });
 
 interface LeadCaptureProps {
-  onSubmit: (name: string, email: string) => void;
+  onSubmit: (name: string, email: string, whatsapp: string) => void;
   isLoading?: boolean;
 }
 
