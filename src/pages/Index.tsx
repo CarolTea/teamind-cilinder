@@ -29,11 +29,12 @@ const Index = () => {
     setStage("lead");
   };
 
-  const handleLeadSubmit = async (name: string, email: string) => {
+  const handleLeadSubmit = async (name: string, email: string, whatsapp: string) => {
     try {
       await supabase.from("diagnostic_leads").insert([{
         name,
         email,
+        whatsapp,
         answers: (diagnosticState?.answers ?? {}) as unknown as Json,
         recommended_profile: diagnosticState?.answers.s1 ?? null,
         recommended_program: program?.program ?? entryResult?.cards[0]?.name ?? null,

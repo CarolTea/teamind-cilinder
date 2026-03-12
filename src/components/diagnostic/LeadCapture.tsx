@@ -90,6 +90,19 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
               <p className="mt-1 text-sm text-destructive">{errors.email}</p>
             )}
           </div>
+          <div>
+            <Input
+              type="tel"
+              placeholder="Seu WhatsApp (com DDD)"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value.replace(/[^0-9+\-() ]/g, ""))}
+              className="h-12 rounded-xl font-body"
+              maxLength={20}
+            />
+            {errors.whatsapp && (
+              <p className="mt-1 text-sm text-destructive">{errors.whatsapp}</p>
+            )}
+          </div>
           <Button
             type="submit"
             disabled={isLoading}
