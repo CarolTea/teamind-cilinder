@@ -16,6 +16,13 @@ const Index = () => {
   const [userName, setUserName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const handleRestart = () => {
+    setStage("welcome");
+    setAnswers([]);
+    setResult(null);
+    setUserName("");
+  };
+
   const handleFlowComplete = (completedAnswers: Answer[]) => {
     setAnswers(completedAnswers);
     setResult(computeResult(completedAnswers));
