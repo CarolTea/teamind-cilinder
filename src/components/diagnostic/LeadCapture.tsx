@@ -23,11 +23,11 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = leadSchema.safeParse({ name, email });
+    const result = leadSchema.safeParse({ name, email, whatsapp });
     if (!result.success) {
-      const fieldErrors: { name?: string; email?: string } = {};
+      const fieldErrors: { name?: string; email?: string; whatsapp?: string } = {};
       result.error.issues.forEach((issue) => {
-        const field = issue.path[0] as "name" | "email";
+        const field = issue.path[0] as "name" | "email" | "whatsapp";
         fieldErrors[field] = issue.message;
       });
       setErrors(fieldErrors);
