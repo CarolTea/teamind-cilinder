@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getStep, getInterstitial, TOTAL_LEVELS, type Answer } from "@/lib/diagnosticEngine";
+import { getStep, getNextLevel, getInterstitial, estimateTotalSteps, type Answer } from "@/lib/diagnosticEngine";
 
 interface ConversationalFlowProps {
   onComplete: (answers: Answer[]) => void;
@@ -17,6 +17,8 @@ export default function ConversationalFlow({ onComplete }: ConversationalFlowPro
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentLevel, setCurrentLevel] = useState(1);
+  const [completedSteps, setCompletedSteps] = useState(0);
+  const [totalSteps, setTotalSteps] = useState(4);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -51,6 +53,10 @@ export default function ConversationalFlow({ onComplete }: ConversationalFlowPro
     const newAnswer: Answer = { level: currentLevel, optionIndex, optionLabel };
     const updatedAnswers = [...answers, newAnswer];
     setAnswers(updatedAnswers);
+    setCompletedSteps((s) => s + 1);
+
+    // Update total steps estimate
+    setTotalSteps(estimateTotalSteps(updatedAnswers));
 
     // Add user answer message
     const newMessages: Message[] = [
@@ -73,20 +79,38 @@ export default function ConversationalFlow({ onComplete }: ConversationalFlowPro
       await delay(600);
     }
 
-    const nextLevel = currentLevel + 1;
-    if (nextLevel > TOTAL_LEVELS) {
+    const next = getNextLevel(currentLevel, updatedAnswers);
+    if (next === "done") {
       onComplete(updatedAnswers);
       return;
     }
 
     // Get next step
-    const nextStep = getStep(nextLevel, updatedAnswers);
+    const nextStep = getStep(next, updatedAnswers);
     if (nextStep) {
       setMessages((prev) => [
         ...prev,
-        { id: `q-${nextLevel}`, type: "question", text: nextStep.question, options: nextStep.options },
+        { id: `q-${next}`, type: "question", text: nextStep.question, options: nextStep.options },
       ]);
-      setCurrentLevel(nextLevel);
+      setCurrentLevel(next);
+    } else {
+      // No step found for this level — skip to next
+      // This handles paths that skip level 3 → go straight to investment
+      const skipNext = getNextLevel(next, updatedAnswers);
+      if (skipNext === "done") {
+        onComplete(updatedAnswers);
+        return;
+      }
+      const skipStep = getStep(skipNext as number, updatedAnswers);
+      if (skipStep) {
+        setMessages((prev) => [
+          ...prev,
+          { id: `q-${skipNext}`, type: "question", text: skipStep.question, options: skipStep.options },
+        ]);
+        setCurrentLevel(skipNext as number);
+      } else {
+        onComplete(updatedAnswers);
+      }
     }
 
     setIsTransitioning(false);
@@ -100,11 +124,11 @@ export default function ConversationalFlow({ onComplete }: ConversationalFlowPro
           Tea Mind Business Hub
         </span>
         <div className="flex items-center gap-2">
-          {Array.from({ length: TOTAL_LEVELS }).map((_, i) => (
+          {Array.from({ length: totalSteps }).map((_, i) => (
             <div
               key={i}
               className={`h-1.5 w-6 rounded-full transition-colors duration-500 ${
-                i < currentLevel ? "bg-primary" : "bg-border"
+                i < completedSteps ? "bg-primary" : "bg-border"
               }`}
             />
           ))}
