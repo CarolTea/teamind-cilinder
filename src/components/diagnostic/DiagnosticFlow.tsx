@@ -1,0 +1,210 @@
+import { useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  createInitialState,
+  getScreenData,
+  getNextScreen,
+  getProgress,
+  getInsightForS3,
+  getInvestmentRange,
+  getCommitmentEmoji,
+  getProgram,
+  buildEntryResult,
+  type DiagnosticState,
+  type ProgramData,
+  type EntryResult,
+} from "@/lib/diagnosticEngine";
+import teaHubLogo from "@/assets/tea-hub-logo.png";
+import { ArrowLeft } from "lucide-react";
+
+interface DiagnosticFlowProps {
+  onResult: (program: ProgramData, state: DiagnosticState) => void;
+  onEntryResult: (entry: EntryResult, state: DiagnosticState) => void;
+}
+
+export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFlowProps) {
+  const [state, setState] = useState<DiagnosticState>(createInitialState);
+  const [animKey, setAnimKey] = useState(0);
+
+  const screen = getScreenData(state.currentScreen, state);
+  const progress = getProgress(state.currentScreen);
+  const insight = state.currentScreen === "s3" ? getInsightForS3(state) : null;
+
+  const handleChoice = useCallback((value: string) => {
+    const { nextScreen, answerKey } = getNextScreen(state.currentScreen, value, state);
+
+    const newState: DiagnosticState = {
+      history: [...state.history, state.currentScreen],
+      answers: { ...state.answers, [answerKey]: value },
+      currentScreen: nextScreen,
+    };
+
+    if (nextScreen === "s5") {
+      const prog = getProgram(newState);
+      onResult(prog, newState);
+      return;
+    }
+
+    if (nextScreen === "s5b") {
+      const entry = buildEntryResult(newState);
+      onEntryResult(entry, newState);
+      return;
+    }
+
+    setState(newState);
+    setAnimKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [state, onResult, onEntryResult]);
+
+  const handleBack = useCallback(() => {
+    if (state.history.length === 0) return;
+    const newHistory = [...state.history];
+    const prev = newHistory.pop()!;
+    setState({ ...state, history: newHistory, currentScreen: prev });
+    setAnimKey((k) => k + 1);
+  }, [state]);
+
+  if (!screen) return null;
+
+  return (
+    <div className="flex min-h-screen flex-col items-center px-6 py-6">
+      {/* Logo */}
+      <div className="mb-14 text-center">
+        <img src={teaHubLogo} alt="Tea Mind Business Hub" className="mx-auto h-8 w-auto opacity-60" />
+      </div>
+
+      {/* Progress */}
+      <div className="relative mb-12 w-full max-w-[680px]">
+        <span className="absolute -top-5 right-0 font-body text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {progress.label}
+        </span>
+        <div className="h-[2px] w-full bg-border">
+          <div
+            className="h-full bg-accent transition-all duration-600"
+            style={{ width: `${progress.pct}%`, transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" }}
+          />
+        </div>
+      </div>
+
+      {/* Screen content */}
+      <div className="w-full max-w-[680px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={animKey}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+          >
+            {/* Back button */}
+            {screen.showBack && (
+              <button
+                onClick={handleBack}
+                className="mb-8 flex items-center gap-2 font-body text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Voltar
+              </button>
+            )}
+
+            {/* Eyebrow */}
+            <div className="mb-4 flex items-center gap-[10px] font-body text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
+              <span className="block h-px w-6 bg-accent" />
+              {screen.eyebrow}
+            </div>
+
+            {/* Question */}
+            <h1
+              className="mb-3 font-display text-[clamp(26px,4vw,38px)] font-light leading-[1.25] text-foreground [&_em]:not-italic [&_em]:text-accent"
+              dangerouslySetInnerHTML={{ __html: screen.question }}
+            />
+
+            {/* Insight box (S3 only) */}
+            {insight && (
+              <div className="mb-9 rounded-r border-l-2 border-accent/40 bg-accent/[0.06] px-5 py-4">
+                <p className="font-display text-base italic leading-relaxed text-foreground/70">
+                  {insight}
+                </p>
+              </div>
+            )}
+
+            {/* Subtitle */}
+            <p className="mb-10 max-w-[520px] font-body text-sm leading-relaxed text-muted-foreground">
+              {screen.subtitle}
+            </p>
+
+            {/* Options */}
+            {screen.type === "options" && screen.options && (
+              <div className="flex flex-col gap-[10px]">
+                {screen.options.map((opt, i) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => handleChoice(opt.key)}
+                    className="group relative flex w-full items-start gap-4 overflow-hidden rounded-sm border border-border bg-card px-[22px] py-[18px] text-left transition-all hover:translate-x-1 hover:border-accent/40"
+                  >
+                    <span className="absolute bottom-0 left-0 top-0 w-0 bg-accent transition-all group-hover:w-[3px]" />
+                    <span className="mt-px flex h-[26px] w-[26px] min-w-[26px] items-center justify-center rounded-full border border-border text-[11px] font-medium text-muted-foreground transition-all group-hover:border-accent group-hover:bg-accent/[0.06] group-hover:text-accent">
+                      {String.fromCharCode(65 + i)}
+                    </span>
+                    <div className="flex-1">
+                      <div className="mb-[3px] text-[15px] font-medium leading-tight text-foreground">
+                        {opt.title}
+                      </div>
+                      <div className="text-[13px] leading-snug text-muted-foreground">
+                        {opt.desc}
+                      </div>
+                    </div>
+                    {opt.tag && (
+                      <span className="mt-[2px] shrink-0 self-start rounded-full bg-primary/10 px-2 py-[3px] text-[10px] font-medium uppercase tracking-[0.1em] text-primary">
+                        {opt.tag}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Commitment grid */}
+            {screen.type === "commitment" && screen.options && (
+              <div className="grid grid-cols-2 gap-[10px] max-[480px]:grid-cols-1">
+                {screen.options.map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => handleChoice(opt.key)}
+                    className="rounded-sm border border-border bg-card px-5 py-5 text-center transition-all hover:border-accent/40 hover:bg-accent/[0.03]"
+                  >
+                    <span className="mb-[10px] block text-[22px]">{getCommitmentEmoji(opt.key)}</span>
+                    <div className="mb-[6px] text-sm font-medium text-foreground">{opt.title}</div>
+                    <div className="text-xs leading-snug text-muted-foreground">{opt.desc}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Investment options */}
+            {screen.type === "investment" && screen.options && (
+              <div className="flex flex-col gap-[10px]">
+                {screen.options.map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => handleChoice(opt.key)}
+                    className="group relative flex w-full items-center gap-4 overflow-hidden rounded-sm border border-border bg-card px-[22px] py-4 text-left transition-all hover:translate-x-1 hover:border-accent/40"
+                  >
+                    <span className="absolute bottom-0 left-0 top-0 w-0 bg-accent transition-all group-hover:w-[3px]" />
+                    <span className="min-w-[90px] whitespace-nowrap font-display text-xl font-normal text-accent max-[480px]:min-w-[70px] max-[480px]:text-[17px]">
+                      {getInvestmentRange(opt.key)}
+                    </span>
+                    <div className="flex-1">
+                      <div className="mb-[3px] text-sm font-medium text-foreground">{opt.title}</div>
+                      <div className="text-xs leading-snug text-muted-foreground">{opt.desc}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

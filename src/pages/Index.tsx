@@ -1,69 +1,72 @@
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import WelcomeScreen from "@/components/diagnostic/WelcomeScreen";
-import ConversationalFlow from "@/components/diagnostic/ConversationalFlow";
+import DiagnosticFlow from "@/components/diagnostic/DiagnosticFlow";
 import LeadCapture from "@/components/diagnostic/LeadCapture";
 import ResultScreen from "@/components/diagnostic/ResultScreen";
-import { computeResult, type Answer, type DiagnosticResult } from "@/lib/diagnosticEngine";
 import { supabase } from "@/integrations/supabase/client";
+import type { ProgramData, EntryResult, DiagnosticState } from "@/lib/diagnosticEngine";
+import type { Json } from "@/integrations/supabase/types";
 
-type Stage = "welcome" | "flow" | "lead" | "result";
+type Stage = "flow" | "lead" | "result";
 
 const Index = () => {
-  const [stage, setStage] = useState<Stage>("welcome");
-  const [answers, setAnswers] = useState<Answer[]>([]);
-  const [result, setResult] = useState<DiagnosticResult | null>(null);
-  const [userName, setUserName] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [stage, setStage] = useState<Stage>("flow");
+  const [program, setProgram] = useState<ProgramData | undefined>();
+  const [entryResult, setEntryResult] = useState<EntryResult | undefined>();
+  const [diagnosticState, setDiagnosticState] = useState<DiagnosticState | null>(null);
 
-  const handleRestart = () => {
-    setStage("welcome");
-    setAnswers([]);
-    setResult(null);
-    setUserName("");
+  const handleResult = (prog: ProgramData, state: DiagnosticState) => {
+    setProgram(prog);
+    setEntryResult(undefined);
+    setDiagnosticState(state);
+    setStage("lead");
   };
 
-  const handleFlowComplete = (completedAnswers: Answer[]) => {
-    setAnswers(completedAnswers);
-    setResult(computeResult(completedAnswers));
+  const handleEntryResult = (entry: EntryResult, state: DiagnosticState) => {
+    setEntryResult(entry);
+    setProgram(undefined);
+    setDiagnosticState(state);
     setStage("lead");
   };
 
   const handleLeadSubmit = async (name: string, email: string) => {
-    if (!result) return;
-    setIsSubmitting(true);
-    setUserName(name);
-
     try {
       await supabase.from("diagnostic_leads").insert([{
         name,
         email,
-        answers: answers as unknown as import("@/integrations/supabase/types").Json,
-        recommended_profile: result.profile,
-        recommended_program: result.mainProgram.name,
+        answers: (diagnosticState?.answers ?? {}) as unknown as Json,
+        recommended_profile: diagnosticState?.answers.s1 ?? null,
+        recommended_program: program?.program ?? entryResult?.cards[0]?.name ?? null,
       }]);
     } catch (err) {
       console.error("Failed to save lead:", err);
     }
-
-    setIsSubmitting(false);
     setStage("result");
+  };
+
+  const handleRestart = () => {
+    setStage("flow");
+    setProgram(undefined);
+    setEntryResult(undefined);
+    setDiagnosticState(null);
   };
 
   return (
     <div className="min-h-screen bg-background">
       <AnimatePresence mode="wait">
-        {stage === "welcome" && (
-          <WelcomeScreen key="welcome" onStart={() => setStage("flow")} />
-        )}
         {stage === "flow" && (
-          <ConversationalFlow key="flow" onComplete={handleFlowComplete} />
+          <DiagnosticFlow key="flow" onResult={handleResult} onEntryResult={handleEntryResult} />
         )}
         {stage === "lead" && (
-          <LeadCapture key="lead" onSubmit={handleLeadSubmit} isLoading={isSubmitting} />
+          <LeadCapture key="lead" onSubmit={handleLeadSubmit} />
         )}
-        {stage === "result" && result && (
-          <ResultScreen key="result" result={result} userName={userName} onRestart={handleRestart} />
+        {stage === "result" && (
+          <ResultScreen
+            key="result"
+            program={program}
+            entryResult={entryResult}
+            onRestart={handleRestart}
+          />
         )}
       </AnimatePresence>
     </div>
