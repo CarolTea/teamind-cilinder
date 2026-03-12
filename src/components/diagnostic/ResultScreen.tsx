@@ -50,7 +50,7 @@ function ProgramCard({ program, isPrimary }: { program: Program; isPrimary?: boo
   );
 }
 
-export default function ResultScreen({ result, userName }: ResultScreenProps) {
+export default function ResultScreen({ result, userName, onRestart }: ResultScreenProps) {
   const firstName = userName.split(" ")[0];
 
   return (
