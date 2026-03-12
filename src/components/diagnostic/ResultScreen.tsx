@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Leaf, ExternalLink, RotateCcw } from "lucide-react";
+import { ArrowRight, ExternalLink, RotateCcw } from "lucide-react";
 import type { DiagnosticResult, Program } from "@/lib/diagnosticEngine";
 import { getProfileLabel } from "@/lib/diagnosticEngine";
+import teaHubLogoGold from "@/assets/tea-hub-logo-gold.png";
 
 interface ResultScreenProps {
   result: DiagnosticResult;
