@@ -8,6 +8,7 @@ import { getProfileLabel } from "@/lib/diagnosticEngine";
 interface ResultScreenProps {
   result: DiagnosticResult;
   userName: string;
+  onRestart?: () => void;
 }
 
 function ProgramCard({ program, isPrimary }: { program: Program; isPrimary?: boolean }) {
