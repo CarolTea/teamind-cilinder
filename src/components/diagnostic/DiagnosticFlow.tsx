@@ -15,7 +15,7 @@ import {
   type EntryResult,
 } from "@/lib/diagnosticEngine";
 import teaHubLogo from "@/assets/tea-hub-logo.png";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MessageCircle } from "lucide-react";
 
 interface DiagnosticFlowProps {
   onResult: (program: ProgramData, state: DiagnosticState) => void;
