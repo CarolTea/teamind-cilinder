@@ -7,6 +7,7 @@ import { z } from "zod";
 const leadSchema = z.object({
   name: z.string().trim().min(2, "Por favor, informe seu nome").max(100),
   email: z.string().trim().email("Informe um email válido").max(255),
+  whatsapp: z.string().trim().min(10, "Informe um WhatsApp válido").max(20),
 });
 
 interface LeadCaptureProps {
