@@ -113,7 +113,7 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       subtitle: "Você já tem a base. Vamos descobrir o próximo nível.",
       showBack: true,
       options: [
-        { key: "prof_ferramentas", title: "Quero ferramentas para trabalhar melhor", desc: "Agentes de IA, especializações, eventos — ampliar minha atuação", tag: "IA + Esp." },
+        { key: "prof_ferramentas", title: "Quero ferramentas para trabalhar melhor", desc: "Agentes de IA, especializações, eventos — ampliar minha atuação" },
         { key: "prof_marca", title: "Quero criar ou lançar minha linha de produtos", desc: "Desenvolver blends, ter minha marca, vender meus próprios chás" },
         { key: "prof_negocio", title: "Já tenho um negócio e quero estruturar ou escalar", desc: "Tenho algo rodando, mas preciso de estratégia, posicionamento ou crescimento" },
       ],
