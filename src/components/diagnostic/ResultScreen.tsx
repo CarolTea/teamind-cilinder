@@ -85,10 +85,19 @@ function ProgramResultView({ program, onRestart }: { program: ProgramData; onRes
               {program.price}{" "}
               <span className="font-body text-base font-light text-muted-foreground">à vista</span>
             </div>
-            <button className="rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent max-[480px]:w-full max-[480px]:text-center">
-              {program.cta}
-              <ArrowRight className="ml-2 inline-block h-3.5 w-3.5" />
-            </button>
+            {parsePriceValue(program.price) >= 4500 ? (
+              <div className="flex items-center gap-2.5 rounded-sm border border-accent/30 bg-accent/[0.06] px-5 py-3.5 max-[480px]:w-full">
+                <Sparkles className="h-4 w-4 shrink-0 text-accent" />
+                <p className="font-body text-[13px] italic leading-snug text-foreground/70">
+                  Nosso time de especialistas entrará em contato para desenhar a melhor jornada para você.
+                </p>
+              </div>
+            ) : (
+              <button className="rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent max-[480px]:w-full max-[480px]:text-center">
+                {program.cta}
+                <ArrowRight className="ml-2 inline-block h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </motion.div>
 
