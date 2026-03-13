@@ -98,7 +98,7 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       question: 'Como você se relaciona com o <em>universo do chá</em> hoje?',
       subtitle: "Sua resposta define qual caminho faz sentido pra você.",
       options: [
-        { key: "profissional", title: "Sou profissional do chá", desc: "Já atuo como sommelier, tea blender, especialista ou educador de chás", tag: "Exclusivo" },
+        { key: "profissional", title: "Sou profissional do chá", desc: "Já atuo como sommelier, tea blender, especialista ou educador de chás" },
         { key: "estudando", title: "Estou estudando ou me formando", desc: "Faço ou fiz um curso de chá, mas ainda não atuo profissionalmente" },
         { key: "iniciante", title: "Ainda não sou da área", desc: "Amo chá e quero entrar nesse universo — seja como profissão ou negócio" },
       ],
@@ -113,7 +113,7 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       subtitle: "Você já tem a base. Vamos descobrir o próximo nível.",
       showBack: true,
       options: [
-        { key: "prof_ferramentas", title: "Quero ferramentas para trabalhar melhor", desc: "Agentes de IA, especializações, eventos — ampliar minha atuação", tag: "IA + Esp." },
+        { key: "prof_ferramentas", title: "Quero ferramentas para trabalhar melhor", desc: "Agentes de IA, especializações, eventos — ampliar minha atuação" },
         { key: "prof_marca", title: "Quero criar ou lançar minha linha de produtos", desc: "Desenvolver blends, ter minha marca, vender meus próprios chás" },
         { key: "prof_negocio", title: "Já tenho um negócio e quero estruturar ou escalar", desc: "Tenho algo rodando, mas preciso de estratégia, posicionamento ou crescimento" },
       ],
