@@ -673,5 +673,5 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
 }
 
 export function createInitialState(): DiagnosticState {
-  return { history: [], answers: {}, currentScreen: "s1" };
+  return { history: [], answers: {}, currentScreen: "welcome" };
 }
