@@ -1,6 +1,11 @@
 import { motion } from "framer-motion";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle, Sparkles } from "lucide-react";
 import type { ProgramData, EntryResult } from "@/lib/diagnosticEngine";
+
+function parsePriceValue(price: string): number {
+  const cleaned = price.replace(/[^\d]/g, "");
+  return parseInt(cleaned, 10) || 0;
+}
 
 interface ResultScreenProps {
   program?: ProgramData;
