@@ -98,7 +98,7 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       question: 'Como você se relaciona com o <em>universo do chá</em> hoje?',
       subtitle: "Sua resposta define qual caminho faz sentido pra você.",
       options: [
-        { key: "profissional", title: "Sou profissional do chá", desc: "Já atuo como sommelier, tea blender, especialista ou educador de chás", tag: "Exclusivo" },
+        { key: "profissional", title: "Sou profissional do chá", desc: "Já atuo como sommelier, tea blender, especialista ou educador de chás" },
         { key: "estudando", title: "Estou estudando ou me formando", desc: "Faço ou fiz um curso de chá, mas ainda não atuo profissionalmente" },
         { key: "iniciante", title: "Ainda não sou da área", desc: "Amo chá e quero entrar nesse universo — seja como profissão ou negócio" },
       ],
