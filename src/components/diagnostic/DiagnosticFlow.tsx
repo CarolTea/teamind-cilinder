@@ -78,7 +78,7 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
 
           <div className="mb-5 flex items-center justify-center gap-[10px] font-body text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
             <span className="block h-px w-6 bg-accent" />
-            Diagnóstico personalizado
+            Diagnóstico estratégico personalizado
             <span className="block h-px w-6 bg-accent" />
           </div>
 
@@ -87,9 +87,8 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
           </h1>
 
           <p className="mx-auto mb-10 max-w-[440px] font-body text-[15px] leading-[1.75] text-muted-foreground">
-            Em menos de 2 minutos, nosso diagnóstico identifica seu perfil, 
-            nível de maturidade e recomenda o programa ideal para o momento 
-            da sua jornada.
+            Em menos de 2 minutos, nosso diagnóstico exclusivo identifica seu perfil 
+            e recomenda o programa ideal para o momento da sua jornada.
           </p>
 
           <button
