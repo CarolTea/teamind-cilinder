@@ -78,7 +78,7 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
 
           <div className="mb-5 flex items-center justify-center gap-[10px] font-body text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
             <span className="block h-px w-6 bg-accent" />
-            Diagnóstico personalizado
+            Diagnóstico estratégico personalizado
             <span className="block h-px w-6 bg-accent" />
           </div>
 
