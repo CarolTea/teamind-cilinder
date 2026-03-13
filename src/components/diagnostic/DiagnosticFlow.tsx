@@ -64,6 +64,49 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
     setAnimKey((k) => k + 1);
   }, [state]);
 
+  // Welcome screen
+  if (state.currentScreen === "welcome") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+          className="w-full max-w-[560px] text-center"
+        >
+          <img src={teaHubLogo} alt="Tea Mind Business Hub" className="mx-auto mb-12 h-10 w-auto" />
+
+          <div className="mb-5 flex items-center justify-center gap-[10px] font-body text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
+            <span className="block h-px w-6 bg-accent" />
+            Diagnóstico personalizado
+            <span className="block h-px w-6 bg-accent" />
+          </div>
+
+          <h1 className="mb-5 font-display text-[clamp(28px,4.5vw,42px)] font-light leading-[1.2] text-foreground">
+            Descubra o caminho certo para você no <em className="not-italic text-accent">universo do chá</em>
+          </h1>
+
+          <p className="mx-auto mb-10 max-w-[440px] font-body text-[15px] leading-[1.75] text-muted-foreground">
+            Em menos de 2 minutos, nosso diagnóstico identifica seu perfil, 
+            nível de maturidade e recomenda o programa ideal para o momento 
+            da sua jornada.
+          </p>
+
+          <button
+            onClick={() => {
+              setState({ ...state, currentScreen: "s1" });
+              setAnimKey((k) => k + 1);
+            }}
+            className="inline-flex items-center gap-2 rounded-sm bg-foreground px-8 py-4 font-body text-[13px] font-medium uppercase tracking-[0.12em] text-background transition-all hover:-translate-y-px hover:bg-accent"
+          >
+            Começar diagnóstico
+            <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
   if (!screen) return null;
 
   return (

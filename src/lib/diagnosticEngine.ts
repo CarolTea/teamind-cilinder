@@ -72,16 +72,17 @@ export type ScreenData = {
 // --- Progress ---
 
 const stepMap: Record<string, number> = {
-  s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s4: 3, s4b: 4, s5: 7, s5b: 7,
+  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s4: 3, s4b: 4, s5: 7, s5b: 7,
 };
 
 const labelMap: Record<string, string> = {
-  s1: "Início", s2a: "Perfil", s2b: "Perfil", s2c: "Perfil",
+  welcome: "", s1: "Início", s2a: "Perfil", s2b: "Perfil", s2c: "Perfil",
   s3: "Contexto", s4: "Comprometimento", s4b: "Investimento",
   s5: "Diagnóstico", s5b: "Diagnóstico",
 };
 
 export function getProgress(screen: string): { pct: number; label: string } {
+  if (screen === "welcome") return { pct: 0, label: "" };
   const totalSteps = 7;
   const step = stepMap[screen] ?? 0;
   const pct = step === 0 ? 5 : step >= totalSteps ? 100 : Math.round((step / (totalSteps - 1)) * 100);
@@ -673,5 +674,5 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
 }
 
 export function createInitialState(): DiagnosticState {
-  return { history: [], answers: {}, currentScreen: "s1" };
+  return { history: [], answers: {}, currentScreen: "welcome" };
 }
