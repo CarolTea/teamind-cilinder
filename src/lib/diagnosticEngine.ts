@@ -83,12 +83,12 @@ export type ScreenData = {
 // --- Progress ---
 
 const stepMap: Record<string, number> = {
-  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s3b: 2.5, s4: 3, s4b: 4, s5: 7, s5b: 7,
+  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s3b: 2.5, s4: 3, s4a: 3.5, s4b: 4, s5: 7, s5b: 7,
 };
 
 const labelMap: Record<string, string> = {
   welcome: "", s1: "Início", s2a: "Perfil", s2b: "Perfil", s2c: "Perfil",
-  s3: "Contexto", s3b: "Contexto", s4: "Comprometimento", s4b: "Investimento",
+  s3: "Contexto", s3b: "Contexto", s4: "Comprometimento", s4a: "Investimento", s4b: "Investimento",
   s5: "Diagnóstico", s5b: "Diagnóstico",
 };
 
