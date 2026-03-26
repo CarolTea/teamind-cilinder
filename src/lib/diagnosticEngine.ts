@@ -59,7 +59,7 @@ export type SubQuestion = {
   options: { key: string; label: string }[];
 };
 
-export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult" | "subquestion";
+export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult" | "subquestion" | "informational";
 
 export type ScreenOption = {
   key: string;
