@@ -387,6 +387,21 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
     };
   }
 
+  if (screenId === "s4a") {
+    return {
+      type: "informational",
+      eyebrow: "Antes de continuar",
+      question: 'Todo projeto de chá exige investimento — mas o mais importante é <em>investir no lugar certo</em>.',
+      subtitle: "",
+      showBack: true,
+      bodyText: [
+        "A maioria das pessoas investe primeiro em embalagem, equipamento ou estoque — e esquece do mais importante: conhecimento e estratégia.",
+        "Um negócio sem base é um negócio sem futuro. Não é a embalagem bonita que vai sustentar seu projeto — é saber para quem você vende, como precificar e como se posicionar.",
+        "O investimento em conhecimento é o que separa quem constrói algo sólido de quem fica tentando.",
+      ],
+    };
+  }
+
   if (screenId === "s4b") {
     return {
       type: "investment",
@@ -395,10 +410,11 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       subtitle: "Sem julgamento — cada momento tem o investimento certo. Isso nos ajuda a indicar o caminho mais honesto e real para você.",
       showBack: true,
       options: [
-        { key: "inv_entrada", title: "Posso investir um valor menor agora", desc: "Quero começar, mas preciso de uma porta de entrada acessível" },
-        { key: "inv_medio", title: "Tenho um investimento inicial disponível", desc: "Posso começar com algo focado antes de um programa maior" },
-        { key: "inv_programa", title: "Estou pronta para investir em formação ou programa", desc: "Sei que o resultado exige comprometimento financeiro real" },
-        { key: "inv_alto", title: "Investimento alto está no meu horizonte", desc: "Estou construindo algo sério — quero o programa mais completo" },
+        { key: "inv_micro", title: "Quero começar com o mínimo possível", desc: "Com esse valor, você acessa conteúdo essencial para dar o primeiro passo com consciência" },
+        { key: "inv_entrada", title: "Posso investir um pouco mais para ter uma base sólida", desc: "Acesso a cursos introdutórios e ferramentas práticas que já fazem diferença" },
+        { key: "inv_medio", title: "Tenho um valor inicial para começar com mais profundidade", desc: "Formação estruturada para construir seu projeto com mais segurança e clareza" },
+        { key: "inv_programa", title: "Estou pronta para investir de verdade na minha formação", desc: "Programas completos com mentoria, acompanhamento e resultado real" },
+        { key: "inv_alto", title: "Quero o caminho mais completo e acelerado", desc: "Programas premium com suporte estratégico personalizado — para quem quer ir longe" },
       ],
     };
   }
