@@ -1,5 +1,5 @@
 // ============================================================
-// TEA MIND BUSINESS HUB — DIAGNOSTIC ENGINE v3 (Cilindro)
+// TEA MIND BUSINESS HUB — DIAGNOSTIC ENGINE v4 (Cilindro)
 // ============================================================
 
 // --- Types ---
@@ -7,7 +7,9 @@
 export type DiagnosticState = {
   history: string[];
   answers: Record<string, string>;
+  subAnswers: Record<string, string | string[]>;
   currentScreen: string;
+  subIndex: number;
 };
 
 export type ConsciousnessOption = {
@@ -18,7 +20,7 @@ export type ConsciousnessOption = {
 
 export type ConsciousnessQuestion = {
   eyebrow: string;
-  question: string; // may contain <em> tags
+  question: string;
   subtitle: string;
   insight: string | null;
   options: ConsciousnessOption[];
@@ -26,7 +28,7 @@ export type ConsciousnessQuestion = {
 
 export type ProgramData = {
   badge: string;
-  title: string; // may contain \n
+  title: string;
   desc: string;
   program: string;
   tagline: string;
@@ -51,7 +53,13 @@ export type EntryResult = {
   bridge: string;
 };
 
-export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult";
+export type SubQuestion = {
+  question: string;
+  multiSelect?: boolean;
+  options: { key: string; label: string }[];
+};
+
+export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult" | "subquestion";
 
 export type ScreenOption = {
   key: string;
@@ -67,17 +75,19 @@ export type ScreenData = {
   subtitle: string;
   options?: ScreenOption[];
   showBack?: boolean;
+  subQuestion?: SubQuestion;
+  subProgress?: { current: number; total: number };
 };
 
 // --- Progress ---
 
 const stepMap: Record<string, number> = {
-  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s4: 3, s4b: 4, s5: 7, s5b: 7,
+  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s3b: 2.5, s4: 3, s4b: 4, s5: 7, s5b: 7,
 };
 
 const labelMap: Record<string, string> = {
   welcome: "", s1: "Início", s2a: "Perfil", s2b: "Perfil", s2c: "Perfil",
-  s3: "Contexto", s4: "Comprometimento", s4b: "Investimento",
+  s3: "Contexto", s3b: "Contexto", s4: "Comprometimento", s4b: "Investimento",
   s5: "Diagnóstico", s5b: "Diagnóstico",
 };
 
@@ -89,6 +99,183 @@ export function getProgress(screen: string): { pct: number; label: string } {
   return { pct, label: labelMap[screen] || "" };
 }
 
+// --- Sub-questions map ---
+
+const subQuestionsMap: Record<string, SubQuestion[]> = {
+  // prof_negocio → estrutura or escala
+  prof_negocio_estrutura: [
+    {
+      question: "Você sabe exatamente seu custo por produto e sua margem de lucro?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "nao", label: "Não" },
+        { key: "aproximado", label: "Tenho uma ideia aproximada" },
+      ],
+    },
+    {
+      question: "Você possui estratégia ativa de captação de clientes ou apenas divulga e espera?",
+      options: [
+        { key: "ativa", label: "Possuo estratégia ativa de captação" },
+        { key: "espera", label: "Divulgo e espero acontecer" },
+      ],
+    },
+    {
+      question: "Hoje você vende por quais canais?",
+      multiSelect: true,
+      options: [
+        { key: "redes", label: "Redes sociais" },
+        { key: "consignacao", label: "Locais físicos em consignação" },
+        { key: "ecommerce", label: "E-commerce" },
+        { key: "fisico_direto", label: "Locais físicos venda direta" },
+      ],
+    },
+    {
+      question: "Você tem clareza do seu posicionamento de valor (preço)?",
+      options: [
+        { key: "popular", label: "Popular" },
+        { key: "intermediario", label: "Intermediário" },
+        { key: "premium", label: "Premium - Luxo" },
+      ],
+    },
+    {
+      question: "Quanto você precisa faturar por mês para considerar seu negócio saudável?",
+      options: [
+        { key: "1k_5k", label: "De R$1k a R$5k" },
+        { key: "6k_10k", label: "De R$6k a R$10k" },
+        { key: "acima_10k", label: "Acima de R$10k" },
+      ],
+    },
+  ],
+  // inic_produto → clara
+  inic_produto_clara: [
+    {
+      question: "Como você pretende criar seu produto?",
+      options: [
+        { key: "eu_mesma", label: "Eu mesma" },
+        { key: "terceirizando", label: "Terceirizando" },
+      ],
+    },
+    {
+      question: "Você já validou seu produto no mercado com algumas vendas consistentes?",
+      options: [
+        { key: "sim_frequente", label: "Sim, vendo com frequência" },
+        { key: "algumas", label: "Já fiz algumas vendas, mas não é consistente" },
+        { key: "nao", label: "Ainda não vendi" },
+      ],
+    },
+    {
+      question: "Onde você mais tem investido até agora?",
+      options: [
+        { key: "produto", label: "Produto, embalagem e fornecedores" },
+        { key: "marketing", label: "Marketing e vendas" },
+        { key: "conhecimento", label: "Conhecimento e estratégia" },
+        { key: "nada", label: "Ainda não investi" },
+      ],
+    },
+    {
+      question: "Você sabe exatamente quem é seu cliente ideal e por que ele compraria seu chá?",
+      options: [
+        { key: "sim", label: "Sim, com clareza" },
+        { key: "ideia", label: "Tenho uma ideia, mas não está estruturado" },
+        { key: "nao", label: "Ainda não sei" },
+      ],
+    },
+    {
+      question: "O que você sente que mais falta hoje para avançar?",
+      options: [
+        { key: "estrategia", label: "Clareza da estratégia comercial" },
+        { key: "tecnico", label: "Conhecimento técnico sobre chás" },
+        { key: "vender", label: "Saber como vender" },
+        { key: "organizar", label: "Organizar o negócio" },
+        { key: "entendendo", label: "Ainda estou entendendo por onde começar" },
+      ],
+    },
+    {
+      question: "Você já entende todas as etapas para transformar uma ideia em produto viável?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "parcialmente", label: "Parcialmente" },
+        { key: "nao", label: "Não" },
+      ],
+    },
+    {
+      question: "Você possui conhecimento sobre benefícios de chás e preparo adequado?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "nao", label: "Não" },
+      ],
+    },
+  ],
+  // inic_produto → embriao
+  inic_produto_embriao: [
+    {
+      question: "Você já entende todas as etapas para transformar uma ideia em produto viável?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "parcialmente", label: "Parcialmente" },
+        { key: "nao", label: "Não" },
+      ],
+    },
+    {
+      question: "Você já estruturou como esse produto vai se diferenciar dos concorrentes?",
+      options: [
+        { key: "sim", label: "Sim, com clareza" },
+        { key: "ideia", label: "Tenho uma ideia, mas não está claro" },
+        { key: "nao", label: "Ainda não pensei nisso" },
+      ],
+    },
+    {
+      question: "O que você acredita que é o mais importante para seu projeto dar certo?",
+      options: [
+        { key: "produto", label: "Criar um bom produto" },
+        { key: "marca", label: "Ter uma marca bonita" },
+        { key: "mercado", label: "Entender o mercado e a estratégia" },
+        { key: "nao_sei", label: "Ainda não sei" },
+      ],
+    },
+    {
+      question: "Qual o faturamento que você espera ter com seu produto?",
+      options: [
+        { key: "500_1k", label: "De R$500 a R$1k" },
+        { key: "1k_5k", label: "De R$1k a R$5k" },
+        { key: "6k_10k", label: "De R$6k a R$10k" },
+        { key: "acima_10k", label: "Acima de R$10k" },
+      ],
+    },
+    {
+      question: "Você sabe onde encontrar fornecedores para sua ideia?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "nao", label: "Não" },
+      ],
+    },
+    {
+      question: "Você conhece as regras da vigilância sanitária da sua cidade para vender chás?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "nao", label: "Não" },
+      ],
+    },
+    {
+      question: "Você possui conhecimento sobre benefícios de chás e preparo adequado?",
+      options: [
+        { key: "sim", label: "Sim" },
+        { key: "nao", label: "Não" },
+      ],
+    },
+  ],
+};
+
+// Also map escala to the same sub-questions as estrutura
+subQuestionsMap.prof_negocio_escala = subQuestionsMap.prof_negocio_estrutura;
+
+export function getSubQuestions(state: DiagnosticState): SubQuestion[] | null {
+  const intent = state.answers.s2;
+  const s3Answer = state.answers.s3;
+  const key = `${intent}_${s3Answer}`;
+  return subQuestionsMap[key] || null;
+}
+
 // --- Screens ---
 
 export function getScreenData(screenId: string, state: DiagnosticState): ScreenData | null {
@@ -97,12 +284,12 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       type: "options",
       eyebrow: "Ponto de partida",
       question: 'Como você se relaciona com o <em>universo do chá</em> hoje?',
-      subtitle: "Sua resposta define qual caminho faz sentido pra você.",
+      subtitle: "",
       showBack: true,
       options: [
         { key: "profissional", title: "Sou profissional do chá", desc: "Já atuo como sommelier, tea blender, especialista ou educador de chás" },
         { key: "estudando", title: "Estou estudando ou me formando", desc: "Faço ou fiz um curso de chá, mas ainda não atuo profissionalmente" },
-        { key: "iniciante", title: "Ainda não sou da área", desc: "Amo chá e quero entrar nesse universo — seja como profissão ou negócio" },
+        { key: "iniciante", title: "Ainda não sou da área", desc: "Amo chás e quero entrar nesse universo, seja como profissão, criando um projeto ou negócio" },
       ],
     };
   }
@@ -112,12 +299,12 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       type: "options",
       eyebrow: "Trilha profissional",
       question: 'O que você quer <em>construir</em> a partir daí?',
-      subtitle: "Você já tem a base. Vamos descobrir o próximo nível.",
+      subtitle: "Você já tem experiência com chá. Agora vamos identificar o próximo passo da sua trajetória.",
       showBack: true,
       options: [
-        { key: "prof_ferramentas", title: "Quero ferramentas para trabalhar melhor", desc: "Agentes de IA, especializações, eventos — ampliar minha atuação" },
-        { key: "prof_marca", title: "Quero criar ou lançar minha linha de produtos", desc: "Desenvolver blends, ter minha marca, vender meus próprios chás" },
-        { key: "prof_negocio", title: "Já tenho um negócio e quero estruturar ou escalar", desc: "Tenho algo rodando, mas preciso de estratégia, posicionamento ou crescimento" },
+        { key: "prof_ferramentas", title: "Preciso sair da inércia e começar a gerar renda com o chá", desc: "Quero ferramentas de IA, especializações e eventos para me ajudar a ter mais segurança" },
+        { key: "prof_marca", title: "Quero criar ou lançar minha linha de produtos autoral", desc: "Desejo criar blends, desenvolver minha marca premium e lançar meus próprios chás no mercado" },
+        { key: "prof_negocio", title: "Já tenho um negócio e quero estruturar ou escalar", desc: "Tenho algo rodando, mas preciso de estratégia para organizar, crescer ou melhorar processos" },
       ],
     };
   }
@@ -126,12 +313,12 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
     return {
       type: "options",
       eyebrow: "Em formação",
-      question: 'Qual é a sua <em>intenção principal</em> com o chá?',
-      subtitle: "Isso nos ajuda a entender o que faz mais sentido agora.",
+      question: 'Qual é a sua <em>principal intenção</em> com o chá?',
+      subtitle: "Isso nos ajuda a entender o que faz mais sentido pra você agora.",
       showBack: true,
       options: [
-        { key: "estud_profissao", title: "Quero atuar como profissional do chá", desc: "Criar experiências, oferecer serviços, integrar ao meu trabalho atual" },
-        { key: "estud_produto", title: "Quero criar minha própria marca ou produto", desc: "Desenvolver blends, ter uma linha, empreender no mercado de chá" },
+        { key: "estud_profissao", title: "Quero atuar como profissional do chá", desc: "Criar experiências, oferecer serviços, preparar chás, integrar ao meu trabalho atual" },
+        { key: "estud_produto", title: "Quero criar minha própria marca ou produto autoral", desc: "Desenvolver blends, ter uma linha, empreender no mercado de chá" },
         { key: "estud_negocio", title: "Quero construir um negócio de chá do zero", desc: "Ainda sem clareza do formato, mas sei que quero empreender" },
       ],
     };
@@ -145,9 +332,9 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       subtitle: "Não precisa ser certeza — pode ser um desejo, uma direção.",
       showBack: true,
       options: [
-        { key: "inic_profissao", title: "Como minha profissão ou parte dela", desc: "Atender clientes, criar experiências, integrar ao que já faço" },
-        { key: "inic_produto", title: "Tendo minha própria linha ou marca de chás", desc: "Criar e vender produtos, ter marca própria, empreender" },
-        { key: "inic_negocio", title: "Com um negócio estruturado em chá", desc: "Uma empresa, um espaço, um projeto de maior escala" },
+        { key: "inic_profissao", title: "Como minha principal profissão ou segunda", desc: "Atender clientes, fazer workshops, falar de chás, vender e/ou integrar ao que já faço" },
+        { key: "inic_produto", title: "Tendo minha própria linha ou marca de chás autoral", desc: "Criar e vender meus produtos, ter marca própria, empreender" },
+        { key: "inic_negocio", title: "Com um negócio estruturado em chá", desc: "Uma empresa, um espaço, casa de chá, loja, um projeto de maior escala" },
       ],
     };
   }
@@ -166,12 +353,29 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
     };
   }
 
+  if (screenId === "s3b") {
+    const subs = getSubQuestions(state);
+    if (!subs || subs.length === 0) return null;
+    const idx = state.subIndex;
+    const sub = subs[idx];
+    if (!sub) return null;
+    return {
+      type: "subquestion",
+      eyebrow: "Perguntas complementares",
+      question: sub.question,
+      subtitle: "",
+      showBack: true,
+      subQuestion: sub,
+      subProgress: { current: idx + 1, total: subs.length },
+    };
+  }
+
   if (screenId === "s4") {
     return {
       type: "commitment",
       eyebrow: "Comprometimento",
-      question: 'Se você pudesse começar seu projeto de chá <em>de verdade</em> hoje...',
-      subtitle: "Com suporte, direção e comunidade — qual seria seu nível de dedicação?",
+      question: 'Se você começar seu projeto de chá <em>de verdade</em> hoje...',
+      subtitle: "Com suporte, direção e comunidade, qual será seu nível de dedicação em tempo e conhecimento?",
       showBack: true,
       options: [
         { key: "comp_explorar", title: "Explorando", desc: "Algumas horas por semana, no meu ritmo" },
@@ -187,7 +391,7 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       type: "investment",
       eyebrow: "Contexto de investimento",
       question: 'Qual dessas realidades está mais <em>próxima da sua</em> agora?',
-      subtitle: "Sem julgamento — cada momento tem o passo certo. Isso nos ajuda a indicar o caminho mais honesto para você.",
+      subtitle: "Sem julgamento — cada momento tem o investimento certo. Isso nos ajuda a indicar o caminho mais honesto e real para você.",
       showBack: true,
       options: [
         { key: "inv_entrada", title: "Posso investir um valor menor agora", desc: "Quero começar, mas preciso de uma porta de entrada acessível" },
@@ -212,7 +416,7 @@ export function getInvestmentRange(key: string): string {
     inv_entrada: "até R$ 300",
     inv_medio: "até R$ 500",
     inv_programa: "R$ 2k–5k",
-    inv_alto: "R$ 5k+",
+    inv_alto: "R$ 6k+",
   };
   return ranges[key] || "";
 }
@@ -240,7 +444,17 @@ export function getNextScreen(currentScreen: string, chosenValue: string, state:
   }
 
   if (currentScreen === "s3") {
+    // Check if sub-questions exist for this path
+    const intent = state.answers.s2;
+    const key = `${intent}_${chosenValue}`;
+    if (subQuestionsMap[key]) {
+      return { nextScreen: "s3b", answerKey: "s3" };
+    }
     return { nextScreen: "s4", answerKey: "s3" };
+  }
+
+  if (currentScreen === "s3b") {
+    return { nextScreen: "s4", answerKey: "__skip__" };
   }
 
   if (currentScreen === "s4") {
@@ -260,35 +474,35 @@ export function getNextScreen(currentScreen: string, chosenValue: string, state:
 const consciousnessQuestions: Record<string, ConsciousnessQuestion> = {
   prof_ferramentas: {
     eyebrow: "Sua atuação hoje",
-    question: 'Qual dessas ferramentas você sente <em>mais falta</em> no seu trabalho com chá?',
-    subtitle: "Isso nos ajuda a indicar o recurso certo.",
+    question: 'Qual dessas ferramentas você sente <em>mais falta</em> e acredita que poderiam te trazer mais segurança no seu trabalho com chá?',
+    subtitle: "Escolha a mais importante neste momento. Isso nos ajuda a indicar o recurso certo.",
     insight: null,
     options: [
-      { key: "ia", title: "Inteligência aplicada ao meu negócio", desc: "Análise sensorial, formulação de blends, estratégia — com IA" },
-      { key: "esp", title: "Aprofundamento técnico e científico", desc: "Neurogastronomia, fitoquímica, metodologias avançadas" },
-      { key: "eventos", title: "Formato para experiências e eventos", desc: "Harmonizações, degustações, workshops estruturados" },
+      { key: "ia", title: "Inteligência aplicada ao meu negócio", desc: "Análise sensorial com IA, formulação de blends com IA, precificação eficiente com IA" },
+      { key: "esp", title: "Aprofundamento técnico e científico", desc: "Como Neurogastronomia, Harmonização avançada" },
+      { key: "eventos", title: "Formato para experiências sensoriais", desc: "Degustações, workshops e experiências estruturadas e criativas" },
     ],
   },
   prof_marca: {
     eyebrow: "Estágio do seu produto",
-    question: 'Onde está sua <em>linha de chás</em> hoje?',
+    question: 'Em que fase de evolução/maturidade está a sua <em>linha de chás</em> hoje?',
     subtitle: "Seja honesta — cada estágio tem o caminho certo.",
-    insight: "Uma marca de chá não começa pelo blend. Começa por entender quem ela serve e o que a torna inconfundível.",
+    insight: "Uma marca de chá não avança e cresce somente tendo blends. Avança por entender quem ela serve e o que a torna inconfundível.",
     options: [
       { key: "ideia", title: "Ainda é uma ideia", desc: "Quero criar, mas não sei por onde começar" },
-      { key: "prototipo", title: "Já tenho alguns blends criados", desc: "Tenho produto, mas não tenho marca estruturada" },
-      { key: "vendendo", title: "Já estou vendendo, mas preciso escalar", desc: "Tenho movimento, mas falta estrutura e posicionamento" },
+      { key: "prototipo", title: "Já tenho, criei alguns blends mas não vendi muito", desc: "Tenho produto, mas não tenho um negócio organizado" },
+      { key: "vendendo", title: "Já estou vendendo, mas quero vender mais", desc: "Tenho movimento, mas quero entender como expandir" },
     ],
   },
   prof_negocio: {
     eyebrow: "Seu negócio hoje",
     question: 'O que está <em>travando</em> o crescimento do seu negócio de chá?',
     subtitle: "Nomear o problema é o primeiro passo.",
-    insight: "A maioria dos negócios de chá não para por falta de produto. Para por falta de estrutura, posicionamento e visão de mercado.",
+    insight: "A maioria dos negócios de chá não acaba por falta de produto. Acaba por falta de organização, processos e/ou falta de visão estratégica do mercado.",
     options: [
-      { key: "posicionamento", title: "Não sei como me posicionar no mercado", desc: "Falta clareza de nicho, comunicação, proposta de valor" },
-      { key: "vendas", title: "Vendas baixas ou estagnadas", desc: "Tenho produto, mas não consigo crescer" },
-      { key: "estrutura", title: "Falta estrutura interna", desc: "Processos, equipe, financeiro — tudo ainda muito informal" },
+      { key: "posicionamento", title: "Quero vender online mas não consigo, as vendas são poucas", desc: "Site parado, falta clareza de comunicação e posicionamento diferenciado" },
+      { key: "vendas", title: "Vendas baixas ou em consignação, não consigo crescer", desc: "Nem sempre encontro novos locais dispostos a vender meus chás" },
+      { key: "estrutura", title: "Faço tudo sozinha, me falta estrutura interna", desc: "Não tenho processos bem definidos, sem equipe, tudo ainda muito informal" },
       { key: "escala", title: "Quero escalar para outro nível", desc: "Tudo funciona, mas quero construir algo maior" },
     ],
   },
@@ -340,22 +554,22 @@ const consciousnessQuestions: Record<string, ConsciousnessQuestion> = {
     eyebrow: "Sua visão de produto",
     question: 'Como está sua ideia de <em>marca ou produto</em> hoje?',
     subtitle: "Sem julgamento — cada estágio tem o próximo passo certo.",
-    insight: "Criar uma marca de chá não começa pela embalagem. Começa por entender o mercado, o posicionamento e o que você quer dizer ao mundo.",
+    insight: "Criar uma marca de chá não começa pela embalagem. Começa por entender o mercado, a estrutura necessária e o seu posicionamento diferenciado.",
     options: [
       { key: "nenhuma", title: "Ainda não tenho ideia formada", desc: "Sei que quero criar algo, mas não sei o quê" },
-      { key: "embriao", title: "Tenho uma ideia embrionária", desc: "Já pensei nisso, mas é vago ainda" },
-      { key: "clara", title: "Tenho uma ideia relativamente clara", desc: "Já imagino o produto, falta saber como fazer" },
+      { key: "embriao", title: "Tenho uma ideia embrionária", desc: "Já pensei nisso, acredito que é só fazer acontecer" },
+      { key: "clara", title: "Tenho o produto na cabeça de forma relativamente clara", desc: "Já estou organizando o negócio, marketing, vendas" },
     ],
   },
   inic_negocio: {
     eyebrow: "Sua visão de negócio",
     question: 'Quando você imagina esse negócio de chá, o que <em>vem primeiro</em>?',
     subtitle: "A resposta revela muito sobre o caminho certo para você.",
-    insight: "O mercado de chá no Brasil ainda está sendo construído. Quem entra agora, com estratégia, tem uma janela única.",
+    insight: "O mercado de chá no Brasil está em ascensão e ainda está sendo construído. Quem entra agora, com estratégia, tem uma janela única.",
     options: [
       { key: "espaco", title: "Um espaço físico — casa de chá, café, ateliê", desc: "Quero um lugar com identidade e atmosfera" },
-      { key: "digital", title: "Um negócio digital ou de produtos", desc: "E-commerce, marca, conteúdo, cursos" },
-      { key: "servico", title: "Experiências e serviços", desc: "Eventos, degustações, consultorias, treinamentos" },
+      { key: "digital", title: "Um negócio digital de produtos e/ou serviço", desc: "E-commerce, clube, utensílios" },
+      { key: "servico", title: "Experiências sensoriais e serviços variados", desc: "Eventos, degustações, consultorias, treinamentos" },
     ],
   },
 };
@@ -627,25 +841,25 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     const sensoryAI: EntryProduct = {
       name: "Tea Mind | Sensory AI",
       price: "R$ 75/mês",
-      desc: "Inteligência artificial para análise sensorial de chás. Descreva aromas, sabores e perfis com precisão profissional.",
+      desc: "Análise sensorial com IA",
       cta: "Conhecer a IA",
     };
     const blenderAI: EntryProduct = {
-      name: "Tea Mind | Blender AI",
+      name: "Tea Mind | Blend AI",
       price: "R$ 75/mês",
-      desc: "IA para criação e harmonização de blends. Monte combinações únicas com sugestões inteligentes baseadas em perfis sensoriais.",
+      desc: "Formulação inteligente de blends",
       cta: "Conhecer a IA",
     };
     const businessAI: EntryProduct = {
       name: "Tea Mind | Business AI",
       price: "R$ 75/mês",
-      desc: "IA estratégica para o seu negócio de chá. Precificação, cardápio, posicionamento e planejamento com inteligência de mercado.",
+      desc: "Estratégia e precificação com IA",
       cta: "Conhecer a IA",
     };
     const comboAI: EntryProduct = {
       name: "Combo 3 IAs — Plano Anual",
       price: "R$ 998/ano",
-      desc: "Acesso completo às três inteligências artificiais com economia significativa. O kit profissional completo para quem vive de chá.",
+      desc: "Acesso completo com desconto",
       cta: "Quero o combo",
     };
 
@@ -675,5 +889,5 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
 }
 
 export function createInitialState(): DiagnosticState {
-  return { history: [], answers: {}, currentScreen: "welcome" };
+  return { history: [], answers: {}, subAnswers: {}, currentScreen: "welcome", subIndex: 0 };
 }

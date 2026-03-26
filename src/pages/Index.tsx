@@ -35,7 +35,7 @@ const Index = () => {
         name,
         email,
         whatsapp,
-        answers: (diagnosticState?.answers ?? {}) as unknown as Json,
+        answers: ({ ...diagnosticState?.answers, subAnswers: diagnosticState?.subAnswers }) as unknown as Json,
         recommended_profile: diagnosticState?.answers.s1 ?? null,
         recommended_program: program?.program ?? entryResult?.cards[0]?.name ?? null,
       }]);
