@@ -77,6 +77,7 @@ export type ScreenData = {
   showBack?: boolean;
   subQuestion?: SubQuestion;
   subProgress?: { current: number; total: number };
+  bodyText?: string[];
 };
 
 // --- Progress ---
