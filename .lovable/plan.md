@@ -1,88 +1,48 @@
 
 
-## Plano: Ajustes completos no Cilindro Tea Mind
+## Plano: Tela intermediária de consciência sobre investimento + ajuste de faixas
 
-Este é um conjunto grande de mudanças de copy, novas sub-perguntas e ajustes de lógica. Organizado por arquivo.
+### 1. Nova tela intermediária entre S4 (Comprometimento) e S4B (Investimento)
 
----
+Criar uma tela `"s4a"` (tipo informativa, sem opções de escolha) que aparece após o comprometimento e antes do investimento.
 
-### Arquivo 1: `src/lib/diagnosticEngine.ts`
+**Conteúdo da tela:**
+- Eyebrow: "Antes de continuar"
+- Título: algo como *"Todo projeto de chá exige investimento — mas o mais importante é investir no lugar certo."*
+- Texto explicativo (2-3 parágrafos curtos): A maioria das pessoas investe primeiro em embalagem, equipamento ou estoque — e esquece do mais importante: conhecimento e estratégia. Um negócio sem base é um negócio sem futuro. O investimento em conhecimento é o que separa quem constrói algo sólido de quem fica tentando.
+- Botão "Continuar" → avança para S4B
+- Sem barra de progresso diferente (usa step intermediário entre s4 e s4b)
 
-**Copy updates (sem mudança de lógica):**
+**Arquivos:**
+- `diagnosticEngine.ts`: adicionar `s4a` ao `stepMap` e `labelMap`, criar `getScreenData` para `s4a` com novo tipo `"informational"`, atualizar navegação de `s4` → `s4a` e `s4a` → `s4b`
+- `DiagnosticFlow.tsx`: adicionar renderização do tipo `"informational"` (texto + botão Continuar)
 
-1. **S1** — Remover subtítulo, atualizar opção C desc
-2. **S2A** — Atualizar subtítulo, opções A (título+desc), B (título+desc), C (desc)
-3. **S2B** — Atualizar question ("principal intenção"), subtítulo, opção A desc, opção B título
-4. **S2C** — Atualizar opção A (título+desc), B (título+desc), C (desc)
-5. **S3 consciousness questions:**
-   - `prof_ferramentas`: question, subtitle, opções ia/esp/eventos (desc e título de eventos)
-   - `prof_marca`: question, insight, opções prototipo (título+desc) e vendendo (título+desc)
-   - `prof_negocio`: insight, opções posicionamento (título+desc), vendas (título+desc), estrutura (título+desc)
-   - `inic_produto`: insight, opção embriao (desc), clara (título+desc)
-   - `inic_negocio`: opção digital (título+desc), servico (título)
-6. **S4** — question e subtitle atualizados
-7. **S4B** — subtitle atualizado
-8. **inv_alto range** — "R$ 5k+" → "R$ 6k+"
+### 2. Ajuste das faixas de investimento em S4B
 
-**Nova funcionalidade — Sub-perguntas (S3b):**
+**Novas faixas:**
+- `inv_micro`: "Até R$ 100" — título e desc focados em dar o primeiro passo com o mínimo, reconhecendo que com esse valor a pessoa acessa conteúdo introdutório (livro, IA para profissionais)
+- `inv_entrada`: "Até R$ 300" (mantém)
+- `inv_medio`: "Até R$ 500" (mantém)
+- `inv_programa`: "R$ 2k–5k" (mantém)
+- `inv_alto`: "R$ 6k+" (mantém)
 
-Adicionar um novo tipo de tela `"subquestions"` que aparece entre S3 e S4 para certos caminhos:
-- **prof_negocio** quando escolhe `estrutura` ou `escala`: 5 perguntas sequenciais
-- **inic_produto** quando escolhe `clara`: 7 perguntas sequenciais
-- **inic_produto** quando escolhe `embriao`: 7 perguntas sequenciais
+**Copy melhorada para cada faixa**, com tom realista sobre o que cada nível de investimento realmente entrega:
+- Micro: "Quero começar com o mínimo possível" / "Ideal para dar o primeiro passo com conteúdo essencial"
+- Entrada: "Posso investir um pouco mais para ter uma base sólida" / "Acesso a cursos introdutórios e ferramentas práticas"
+- Médio: "Tenho um valor inicial para começar com mais profundidade" / "Formação estruturada para construir com mais segurança"
+- Programa: "Estou pronta para investir de verdade na minha formação" / "Programas completos com mentoria e acompanhamento"
+- Alto: "Quero o caminho mais completo e acelerado" / "Programas premium com suporte estratégico personalizado"
 
-Implementação:
-- Criar um mapa de sub-perguntas por contexto (chave = `s3_answer + intent`)
-- Cada sub-pergunta tem: pergunta, opções (algumas com múltipla escolha)
-- As respostas são salvas em `state.answers.subquestions` como array/objeto
-- Novo screen type `"subquestion"` com navegação interna (próxima/anterior sub-pergunta)
-- Não alteram roteamento — apenas enriquecem dados salvos no lead
+**Roteamento:** `inv_micro` segue a mesma lógica de `inv_entrada` (vai para s5b com produtos até R$100).
 
-**Navegação atualizada:**
-- `getNextScreen` para S3: se o caminho tem sub-perguntas, ir para `"s3b"` em vez de `"s4"`
-- `getNextScreen` para S3b: ir para `"s4"`
-
-**Novos tipos necessários:**
-```typescript
-export type SubQuestion = {
-  question: string;
-  multiSelect?: boolean;
-  options: { key: string; label: string }[];
-};
-```
-
-**CTA para programas >= R$ 4.499:**
-- No `ResultScreen.tsx`, ajustar a lógica existente: em vez de substituir por mensagem de texto, mostrar botão verde "Quero saber mais — entrar em contato"
-- Aplicar também para `price === "Consulte"`
-
----
-
-### Arquivo 2: `src/components/diagnostic/DiagnosticFlow.tsx`
-
-- Atualizar welcome screen: eyebrow → "Diagnóstico Estratégico Tea Mind", título → "Descubra qual dos nossos programas é mais adequado para o seu perfil no mercado do chá.", desc → "Para quem deseja atuar, desenvolver projetos ou empreender."
-- Adicionar renderização do novo tipo `"subquestion"`: tela com pergunta individual, opções (single ou multi-select), botão "Próxima" e "Voltar"
-- A sub-pergunta mostra um indicador de progresso interno (ex: "3 de 5")
-
----
-
-### Arquivo 3: `src/components/diagnostic/ResultScreen.tsx`
-
-- Alterar lógica de CTA premium: em vez de mostrar mensagem com Sparkles, mostrar botão verde "Quero saber mais — entrar em contato"
-- Aplicar para `parsePriceValue >= 4499` OU `price === "Consulte"`
-
----
+**Arquivos:**
+- `diagnosticEngine.ts`: adicionar `inv_micro` na lógica, atualizar `getInvestmentRange`, atualizar options de s4b, ajustar `getNextScreen` para tratar `inv_micro`
+- `diagnosticEngine.ts` (buildEntryResult): adicionar lógica para `inv_micro` — profissional recebe IAs individuais (R$75/mês), outros recebem livro (R$47)
 
 ### Resumo de arquivos
 
-| Arquivo | Tipo de mudança |
-|---------|----------------|
-| `src/lib/diagnosticEngine.ts` | Copy updates + sub-perguntas + navegação |
-| `src/components/diagnostic/DiagnosticFlow.tsx` | Welcome copy + renderização sub-perguntas |
-| `src/components/diagnostic/ResultScreen.tsx` | CTA verde para programas premium |
-
-### O que NÃO muda
-- Lógica de roteamento principal (S1→S2→S3→S4→S4B→S5/S5B)
-- Design visual, cores e tipografia
-- Estrutura dos programas completos (S5)
-- Botão "Refazer diagnóstico"
+| Arquivo | Mudança |
+|---------|---------|
+| `src/lib/diagnosticEngine.ts` | Nova tela s4a, novo tipo informational, faixa inv_micro, copy melhorada, navegação |
+| `src/components/diagnostic/DiagnosticFlow.tsx` | Renderização da tela informational (texto + botão Continuar) |
 
