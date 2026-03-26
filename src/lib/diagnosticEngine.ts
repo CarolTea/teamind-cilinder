@@ -897,7 +897,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     return {
       title: "Ótimo começo — esse é o passo certo para o seu momento.",
       desc: "Antes de um programa completo, consolidar sua base de conhecimento é o movimento mais inteligente que você pode fazer agora.",
-      cards: inv === "inv_entrada" ? [livro] : [xcp, livro],
+      cards: inv === "inv_micro" ? [livro] : inv === "inv_entrada" ? [livro] : [xcp, livro],
       bridge: "A Xícara de Chá Perfeita é o curso que coloca todo mundo na mesma página. Depois dele, o caminho para o programa certo fica muito mais claro.",
     };
   }
