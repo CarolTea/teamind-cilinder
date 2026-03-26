@@ -476,11 +476,15 @@ export function getNextScreen(currentScreen: string, chosenValue: string, state:
   }
 
   if (currentScreen === "s4") {
-    return { nextScreen: "s4b", answerKey: "s4" };
+    return { nextScreen: "s4a", answerKey: "s4" };
+  }
+
+  if (currentScreen === "s4a") {
+    return { nextScreen: "s4b", answerKey: "__skip__" };
   }
 
   if (currentScreen === "s4b") {
-    const isLowInv = chosenValue === "inv_entrada" || chosenValue === "inv_medio";
+    const isLowInv = chosenValue === "inv_micro" || chosenValue === "inv_entrada" || chosenValue === "inv_medio";
     return { nextScreen: isLowInv ? "s5b" : "s5", answerKey: "inv" };
   }
 
