@@ -888,7 +888,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     return {
       title: "Ferramentas de IA para ampliar sua atuação profissional.",
       desc: "Com o seu perfil, a melhor estratégia com investimento acessível é usar inteligência artificial para potencializar o que você já sabe fazer.",
-      cards: inv === "inv_entrada" ? [sensoryAI, blenderAI, businessAI] : [comboAI, sensoryAI, blenderAI, businessAI],
+      cards: inv === "inv_micro" ? [sensoryAI, blenderAI, businessAI] : inv === "inv_entrada" ? [sensoryAI, blenderAI, businessAI] : [comboAI, sensoryAI, blenderAI, businessAI],
       bridge: "As IAs do Tea Mind foram projetadas para profissionais do chá. Elas não substituem seu conhecimento — ampliam ele com velocidade e precisão.",
     };
   }
