@@ -59,7 +59,7 @@ export type SubQuestion = {
   options: { key: string; label: string }[];
 };
 
-export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult" | "subquestion";
+export type ScreenType = "options" | "commitment" | "investment" | "result" | "entryResult" | "subquestion" | "informational";
 
 export type ScreenOption = {
   key: string;
@@ -77,17 +77,18 @@ export type ScreenData = {
   showBack?: boolean;
   subQuestion?: SubQuestion;
   subProgress?: { current: number; total: number };
+  bodyText?: string[];
 };
 
 // --- Progress ---
 
 const stepMap: Record<string, number> = {
-  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s3b: 2.5, s4: 3, s4b: 4, s5: 7, s5b: 7,
+  welcome: -1, s1: 0, s2a: 1, s2b: 1, s2c: 1, s3: 2, s3b: 2.5, s4: 3, s4a: 3.5, s4b: 4, s5: 7, s5b: 7,
 };
 
 const labelMap: Record<string, string> = {
   welcome: "", s1: "Início", s2a: "Perfil", s2b: "Perfil", s2c: "Perfil",
-  s3: "Contexto", s3b: "Contexto", s4: "Comprometimento", s4b: "Investimento",
+  s3: "Contexto", s3b: "Contexto", s4: "Comprometimento", s4a: "Investimento", s4b: "Investimento",
   s5: "Diagnóstico", s5b: "Diagnóstico",
 };
 
@@ -386,6 +387,21 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
     };
   }
 
+  if (screenId === "s4a") {
+    return {
+      type: "informational",
+      eyebrow: "Antes de continuar",
+      question: 'Todo projeto de chá exige investimento — mas o mais importante é <em>investir no lugar certo</em>.',
+      subtitle: "",
+      showBack: true,
+      bodyText: [
+        "A maioria das pessoas investe primeiro em embalagem, equipamento ou estoque — e esquece do mais importante: conhecimento e estratégia.",
+        "Um negócio sem base é um negócio sem futuro. Não é a embalagem bonita que vai sustentar seu projeto — é saber para quem você vende, como precificar e como se posicionar.",
+        "O investimento em conhecimento é o que separa quem constrói algo sólido de quem fica tentando.",
+      ],
+    };
+  }
+
   if (screenId === "s4b") {
     return {
       type: "investment",
@@ -394,10 +410,11 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
       subtitle: "Sem julgamento — cada momento tem o investimento certo. Isso nos ajuda a indicar o caminho mais honesto e real para você.",
       showBack: true,
       options: [
-        { key: "inv_entrada", title: "Posso investir um valor menor agora", desc: "Quero começar, mas preciso de uma porta de entrada acessível" },
-        { key: "inv_medio", title: "Tenho um investimento inicial disponível", desc: "Posso começar com algo focado antes de um programa maior" },
-        { key: "inv_programa", title: "Estou pronta para investir em formação ou programa", desc: "Sei que o resultado exige comprometimento financeiro real" },
-        { key: "inv_alto", title: "Investimento alto está no meu horizonte", desc: "Estou construindo algo sério — quero o programa mais completo" },
+        { key: "inv_micro", title: "Quero começar com o mínimo possível", desc: "Com esse valor, você acessa conteúdo essencial para dar o primeiro passo com consciência" },
+        { key: "inv_entrada", title: "Posso investir um pouco mais para ter uma base sólida", desc: "Acesso a cursos introdutórios e ferramentas práticas que já fazem diferença" },
+        { key: "inv_medio", title: "Tenho um valor inicial para começar com mais profundidade", desc: "Formação estruturada para construir seu projeto com mais segurança e clareza" },
+        { key: "inv_programa", title: "Estou pronta para investir de verdade na minha formação", desc: "Programas completos com mentoria, acompanhamento e resultado real" },
+        { key: "inv_alto", title: "Quero o caminho mais completo e acelerado", desc: "Programas premium com suporte estratégico personalizado — para quem quer ir longe" },
       ],
     };
   }
@@ -413,6 +430,7 @@ export function getInsightForS3(state: DiagnosticState): string | null {
 
 export function getInvestmentRange(key: string): string {
   const ranges: Record<string, string> = {
+    inv_micro: "até R$ 100",
     inv_entrada: "até R$ 300",
     inv_medio: "até R$ 500",
     inv_programa: "R$ 2k–5k",
@@ -458,11 +476,15 @@ export function getNextScreen(currentScreen: string, chosenValue: string, state:
   }
 
   if (currentScreen === "s4") {
-    return { nextScreen: "s4b", answerKey: "s4" };
+    return { nextScreen: "s4a", answerKey: "s4" };
+  }
+
+  if (currentScreen === "s4a") {
+    return { nextScreen: "s4b", answerKey: "__skip__" };
   }
 
   if (currentScreen === "s4b") {
-    const isLowInv = chosenValue === "inv_entrada" || chosenValue === "inv_medio";
+    const isLowInv = chosenValue === "inv_micro" || chosenValue === "inv_entrada" || chosenValue === "inv_medio";
     return { nextScreen: isLowInv ? "s5b" : "s5", answerKey: "inv" };
   }
 
@@ -866,7 +888,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     return {
       title: "Ferramentas de IA para ampliar sua atuação profissional.",
       desc: "Com o seu perfil, a melhor estratégia com investimento acessível é usar inteligência artificial para potencializar o que você já sabe fazer.",
-      cards: inv === "inv_entrada" ? [sensoryAI, blenderAI, businessAI] : [comboAI, sensoryAI, blenderAI, businessAI],
+      cards: inv === "inv_micro" ? [sensoryAI, blenderAI, businessAI] : inv === "inv_entrada" ? [sensoryAI, blenderAI, businessAI] : [comboAI, sensoryAI, blenderAI, businessAI],
       bridge: "As IAs do Tea Mind foram projetadas para profissionais do chá. Elas não substituem seu conhecimento — ampliam ele com velocidade e precisão.",
     };
   }
@@ -875,7 +897,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     return {
       title: "Ótimo começo — esse é o passo certo para o seu momento.",
       desc: "Antes de um programa completo, consolidar sua base de conhecimento é o movimento mais inteligente que você pode fazer agora.",
-      cards: inv === "inv_entrada" ? [livro] : [xcp, livro],
+      cards: inv === "inv_micro" ? [livro] : inv === "inv_entrada" ? [livro] : [xcp, livro],
       bridge: "A Xícara de Chá Perfeita é o curso que coloca todo mundo na mesma página. Depois dele, o caminho para o programa certo fica muito mais claro.",
     };
   }
@@ -883,7 +905,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   return {
     title: "Todo grande projeto começa com um primeiro passo honesto.",
     desc: "Antes de entrar no mercado de chá, entender como ele funciona é o investimento mais inteligente — e acessível — que você pode fazer hoje.",
-    cards: inv === "inv_entrada" ? [livro] : [xcp, livro],
+    cards: inv === "inv_micro" ? [livro] : inv === "inv_entrada" ? [livro] : [xcp, livro],
     bridge: "Muita gente entra no mercado de chá sem entender como ele funciona. O Livro e o curso XCP existem exatamente para evitar isso — e te colocar no caminho certo desde o começo.",
   };
 }
