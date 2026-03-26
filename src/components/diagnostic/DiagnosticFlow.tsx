@@ -398,7 +398,8 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
                   <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
                 </button>
               </div>
-            )
+            )}
+
           </motion.div>
         </AnimatePresence>
       </div>
