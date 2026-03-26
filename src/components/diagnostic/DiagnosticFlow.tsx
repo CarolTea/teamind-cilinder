@@ -381,6 +381,24 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
                 ))}
               </div>
             )}
+
+            {/* Informational screen (e.g. s4a) */}
+            {screen.type === "informational" && (
+              <div className="flex flex-col gap-6">
+                {screen.bodyText && screen.bodyText.map((text, i) => (
+                  <p key={i} className="font-body text-[15px] leading-[1.75] text-muted-foreground">
+                    {text}
+                  </p>
+                ))}
+                <button
+                  onClick={handleContinue}
+                  className="mt-4 inline-flex w-fit items-center gap-2 rounded-sm bg-foreground px-8 py-4 font-body text-[13px] font-medium uppercase tracking-[0.12em] text-background transition-all hover:-translate-y-px hover:bg-accent"
+                >
+                  Continuar
+                  <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
+                </button>
+              </div>
+            )
           </motion.div>
         </AnimatePresence>
       </div>
