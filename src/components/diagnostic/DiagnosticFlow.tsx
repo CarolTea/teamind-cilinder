@@ -10,12 +10,14 @@ import {
   getCommitmentEmoji,
   getProgram,
   buildEntryResult,
+  getSubQuestions,
   type DiagnosticState,
   type ProgramData,
   type EntryResult,
+  type SubQuestion,
 } from "@/lib/diagnosticEngine";
 import teaHubLogo from "@/assets/tea-hub-logo.png";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle, Check } from "lucide-react";
 
 interface DiagnosticFlowProps {
   onResult: (program: ProgramData, state: DiagnosticState) => void;
@@ -25,6 +27,8 @@ interface DiagnosticFlowProps {
 export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFlowProps) {
   const [state, setState] = useState<DiagnosticState>(createInitialState);
   const [animKey, setAnimKey] = useState(0);
+  // For multi-select sub-questions
+  const [multiSelected, setMultiSelected] = useState<string[]>([]);
 
   const screen = getScreenData(state.currentScreen, state);
   const progress = getProgress(state.currentScreen);
@@ -34,9 +38,11 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
     const { nextScreen, answerKey } = getNextScreen(state.currentScreen, value, state);
 
     const newState: DiagnosticState = {
+      ...state,
       history: [...state.history, state.currentScreen],
-      answers: { ...state.answers, [answerKey]: value },
+      answers: answerKey === "__skip__" ? state.answers : { ...state.answers, [answerKey]: value },
       currentScreen: nextScreen,
+      subIndex: nextScreen === "s3b" ? 0 : 0,
     };
 
     if (nextScreen === "s5") {
@@ -53,16 +59,77 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
 
     setState(newState);
     setAnimKey((k) => k + 1);
+    setMultiSelected([]);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [state, onResult, onEntryResult]);
 
+  const handleSubAnswer = useCallback((value: string | string[]) => {
+    const subs = getSubQuestions(state);
+    if (!subs) return;
+
+    const subKey = `sub_${state.subIndex}`;
+    const newSubAnswers = { ...state.subAnswers, [subKey]: value };
+
+    if (state.subIndex < subs.length - 1) {
+      // Next sub-question
+      setState({
+        ...state,
+        subAnswers: newSubAnswers,
+        subIndex: state.subIndex + 1,
+      });
+      setAnimKey((k) => k + 1);
+      setMultiSelected([]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      // All sub-questions done, go to s4
+      const newState: DiagnosticState = {
+        ...state,
+        history: [...state.history, state.currentScreen],
+        subAnswers: newSubAnswers,
+        currentScreen: "s4",
+        subIndex: 0,
+      };
+      setState(newState);
+      setAnimKey((k) => k + 1);
+      setMultiSelected([]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [state]);
+
   const handleBack = useCallback(() => {
+    if (state.currentScreen === "s3b" && state.subIndex > 0) {
+      // Go back within sub-questions
+      setState({ ...state, subIndex: state.subIndex - 1 });
+      setAnimKey((k) => k + 1);
+      setMultiSelected([]);
+      return;
+    }
+
     if (state.history.length === 0) return;
     const newHistory = [...state.history];
     const prev = newHistory.pop()!;
-    setState({ ...state, history: newHistory, currentScreen: prev });
+
+    // If going back to s3b, restore to last sub-question index
+    if (prev === "s3b") {
+      const subs = getSubQuestions(state);
+      setState({
+        ...state,
+        history: newHistory,
+        currentScreen: prev,
+        subIndex: subs ? subs.length - 1 : 0,
+      });
+    } else {
+      setState({ ...state, history: newHistory, currentScreen: prev, subIndex: 0 });
+    }
     setAnimKey((k) => k + 1);
+    setMultiSelected([]);
   }, [state]);
+
+  const toggleMultiSelect = (key: string) => {
+    setMultiSelected((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
 
   // Welcome screen
   if (state.currentScreen === "welcome") {
@@ -78,17 +145,16 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
 
           <div className="mb-5 flex items-center justify-center gap-[10px] font-body text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
             <span className="block h-px w-6 bg-accent" />
-            Diagnóstico estratégico personalizado
+            Diagnóstico Estratégico Tea Mind
             <span className="block h-px w-6 bg-accent" />
           </div>
 
           <h1 className="mb-5 font-display text-[clamp(28px,4.5vw,42px)] font-light leading-[1.2] text-foreground">
-            Descubra o caminho certo para você no <em className="not-italic text-accent">universo do chá</em>
+            Descubra qual dos nossos programas é mais adequado para o seu perfil no <em className="not-italic text-accent">mercado do chá</em>.
           </h1>
 
           <p className="mx-auto mb-10 max-w-[440px] font-body text-[15px] leading-[1.75] text-muted-foreground">
-            Em menos de 2 minutos, nosso diagnóstico exclusivo identifica seu perfil 
-            e recomenda o programa ideal para o momento da sua jornada.
+            Para quem deseja atuar, desenvolver projetos ou empreender.
           </p>
 
           <button
@@ -149,6 +215,13 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
               </button>
             )}
 
+            {/* Sub-question progress indicator */}
+            {screen.type === "subquestion" && screen.subProgress && (
+              <div className="mb-4 font-body text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                {screen.subProgress.current} de {screen.subProgress.total}
+              </div>
+            )}
+
             {/* Eyebrow */}
             <div className="mb-4 flex items-center gap-[10px] font-body text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
               <span className="block h-px w-6 bg-accent" />
@@ -171,11 +244,13 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
             )}
 
             {/* Subtitle */}
-            <p className="mb-10 max-w-[520px] font-body text-sm leading-relaxed text-muted-foreground">
-              {screen.subtitle}
-            </p>
+            {screen.subtitle && (
+              <p className="mb-10 max-w-[520px] font-body text-sm leading-relaxed text-muted-foreground">
+                {screen.subtitle}
+              </p>
+            )}
 
-            {/* Options */}
+            {/* Standard options */}
             {screen.type === "options" && screen.options && (
               <div className="flex flex-col gap-[10px]">
                 {screen.options.map((opt, i) => (
@@ -203,6 +278,55 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
                     )}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {/* Sub-question options */}
+            {screen.type === "subquestion" && screen.subQuestion && (
+              <div className="flex flex-col gap-[10px]">
+                {screen.subQuestion.multiSelect ? (
+                  <>
+                    {screen.subQuestion.options.map((opt) => {
+                      const isSelected = multiSelected.includes(opt.key);
+                      return (
+                        <button
+                          key={opt.key}
+                          onClick={() => toggleMultiSelect(opt.key)}
+                          className={`group relative flex w-full items-center gap-4 overflow-hidden rounded-sm border px-[22px] py-[16px] text-left transition-all hover:border-accent/40 ${
+                            isSelected ? "border-accent bg-accent/[0.06]" : "border-border bg-card"
+                          }`}
+                        >
+                          <span className={`flex h-5 w-5 min-w-[20px] items-center justify-center rounded border transition-all ${
+                            isSelected ? "border-accent bg-accent text-background" : "border-border"
+                          }`}>
+                            {isSelected && <Check className="h-3 w-3" />}
+                          </span>
+                          <span className="text-[14px] font-medium text-foreground">{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      onClick={() => {
+                        if (multiSelected.length > 0) handleSubAnswer(multiSelected);
+                      }}
+                      disabled={multiSelected.length === 0}
+                      className="mt-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-foreground"
+                    >
+                      Próxima
+                    </button>
+                  </>
+                ) : (
+                  screen.subQuestion.options.map((opt) => (
+                    <button
+                      key={opt.key}
+                      onClick={() => handleSubAnswer(opt.key)}
+                      className="group relative flex w-full items-center gap-4 overflow-hidden rounded-sm border border-border bg-card px-[22px] py-[16px] text-left transition-all hover:translate-x-1 hover:border-accent/40"
+                    >
+                      <span className="absolute bottom-0 left-0 top-0 w-0 bg-accent transition-all group-hover:w-[3px]" />
+                      <span className="text-[14px] font-medium text-foreground">{opt.label}</span>
+                    </button>
+                  ))
+                )}
               </div>
             )}
 
