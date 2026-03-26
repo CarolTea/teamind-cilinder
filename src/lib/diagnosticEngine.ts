@@ -430,6 +430,7 @@ export function getInsightForS3(state: DiagnosticState): string | null {
 
 export function getInvestmentRange(key: string): string {
   const ranges: Record<string, string> = {
+    inv_micro: "até R$ 100",
     inv_entrada: "até R$ 300",
     inv_medio: "até R$ 500",
     inv_programa: "R$ 2k–5k",
