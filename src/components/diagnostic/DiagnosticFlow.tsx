@@ -63,6 +63,19 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [state, onResult, onEntryResult]);
 
+  const handleContinue = useCallback(() => {
+    const { nextScreen } = getNextScreen(state.currentScreen, "", state);
+    const newState: DiagnosticState = {
+      ...state,
+      history: [...state.history, state.currentScreen],
+      currentScreen: nextScreen,
+      subIndex: 0,
+    };
+    setState(newState);
+    setAnimKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [state]);
+
   const handleSubAnswer = useCallback((value: string | string[]) => {
     const subs = getSubQuestions(state);
     if (!subs) return;
