@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import type { ProgramData, EntryResult } from "@/lib/diagnosticEngine";
+import { isDualResult, type ProgramData, type ProgramResult, type EntryResult } from "@/lib/diagnosticEngine";
 
 function parsePriceValue(price: string): number {
   const cleaned = price.replace(/[^\d]/g, "");
@@ -8,7 +8,7 @@ function parsePriceValue(price: string): number {
 }
 
 interface ResultScreenProps {
-  program?: ProgramData;
+  program?: ProgramResult;
   entryResult?: EntryResult;
   onRestart: () => void;
 }
@@ -18,12 +18,38 @@ export default function ResultScreen({ program, entryResult, onRestart }: Result
     return <EntryResultView entry={entryResult} onRestart={onRestart} />;
   }
   if (program) {
+    if (isDualResult(program)) {
+      return (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex min-h-screen flex-col items-center px-6 py-10"
+        >
+          <div className="w-full max-w-[680px]">
+            {program.intro && (
+              <p className="mb-6 text-center font-body text-[15px] leading-[1.7] text-muted-foreground">
+                {program.intro}
+              </p>
+            )}
+          </div>
+          {program.programs.map((p) => (
+            <ProgramResultView key={p.program} program={p} onRestart={onRestart} hideRestart />
+          ))}
+          <button
+            onClick={onRestart}
+            className="mt-4 w-full max-w-[680px] rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            Refazer o diagnóstico
+          </button>
+        </motion.div>
+      );
+    }
     return <ProgramResultView program={program} onRestart={onRestart} />;
   }
   return null;
 }
 
-function ProgramResultView({ program, onRestart }: { program: ProgramData; onRestart: () => void }) {
+function ProgramResultView({ program, onRestart, hideRestart }: { program: ProgramData; onRestart: () => void; hideRestart?: boolean }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -212,16 +238,17 @@ function ProgramResultView({ program, onRestart }: { program: ProgramData; onRes
           </motion.p>
         )}
 
-        {/* Restart */}
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.0 }}
-          onClick={onRestart}
-          className="mt-4 w-full rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
-        >
-          Refazer o diagnóstico
-        </motion.button>
+        {!hideRestart && (
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.0 }}
+            onClick={onRestart}
+            className="mt-4 w-full rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            Refazer o diagnóstico
+          </motion.button>
+        )}
       </div>
 
       {/* WhatsApp floating button */}
