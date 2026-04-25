@@ -60,45 +60,114 @@ function ProgramResultView({ program, onRestart }: { program: ProgramData; onRes
           {/* Gradient top border */}
           <div className="absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-accent to-primary" />
 
-          <h2 className="mb-2 font-display text-[26px] font-normal text-foreground">
+          <h2 className="mb-1 font-display text-[26px] font-normal text-foreground">
             {program.program}
           </h2>
+          {program.subtitle && (
+            <p className="mb-2 font-display text-[15px] italic text-accent">
+              {program.subtitle}
+            </p>
+          )}
           <p className="mb-5 font-body text-sm text-muted-foreground leading-snug">
             {program.tagline}
           </p>
 
-          {/* Include tags */}
-          <div className="mb-6 flex flex-wrap gap-2">
-            {program.includes.map((item) => (
-              <span
-                key={item}
-                className="rounded-full border border-border bg-background px-3 py-[5px] font-body text-xs text-foreground/70"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
+          {/* Long description */}
+          {program.longDescription && program.longDescription.length > 0 && (
+            <div className="mb-6 flex flex-col gap-3">
+              {program.longDescription.map((para, idx) => (
+                <p key={idx} className="font-body text-[14px] leading-[1.65] text-foreground/80">
+                  {para}
+                </p>
+              ))}
+            </div>
+          )}
 
-          {/* Price + CTA */}
-          <div className="flex flex-wrap items-center justify-between gap-4 max-[480px]:flex-col max-[480px]:items-start">
-            <div className="font-display text-[32px] font-normal text-foreground">
-              {program.price}{" "}
-              <span className="font-body text-base font-light text-muted-foreground">à vista</span>
+          {/* For whom */}
+          {program.forWhom && program.forWhom.length > 0 && (
+            <div className="mb-6">
+              <h4 className="mb-3 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Para quem é
+              </h4>
+              <ul className="flex flex-col gap-2">
+                {program.forWhom.map((item) => (
+                  <li key={item} className="flex gap-3 font-body text-[13px] leading-snug text-foreground/80">
+                    <span className="mt-[3px] text-accent">◆</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* What's included — detailed list when longDescription exists */}
+          {program.longDescription && program.longDescription.length > 0 ? (
+            <div className="mb-6">
+              <h4 className="mb-3 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                O que inclui
+              </h4>
+              <ul className="flex flex-col gap-2">
+                {program.includes.map((item) => (
+                  <li key={item} className="flex gap-3 font-body text-[13px] leading-snug text-foreground/80">
+                    <span className="mt-[2px] font-semibold text-accent">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="mb-6 flex flex-wrap gap-2">
+              {program.includes.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-full border border-border bg-background px-3 py-[5px] font-body text-xs text-foreground/70"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* How it works */}
+          {program.howItWorks && (
+            <div className="mb-6 rounded-sm border-l-2 border-accent/40 bg-accent/[0.04] px-4 py-3">
+              <h4 className="mb-2 font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                Como funciona o direcionamento
+              </h4>
+              <p className="font-body text-[13px] leading-[1.65] text-foreground/75">
+                {program.howItWorks}
+              </p>
+            </div>
+          )}
+
+          {/* Price + CTAs */}
+          <div className="mt-2">
+            <div className="mb-4 font-display text-[32px] font-normal text-foreground">
+              {program.price}
+              {program.price !== "Consulte" && (
+                <span className="ml-2 font-body text-base font-light text-muted-foreground">à vista</span>
+              )}
             </div>
             {parsePriceValue(program.price) >= 4499 || program.price === "Consulte" ? (
-              <a
-                href="https://wa.me/5521981126981"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-sm bg-[#25D366] px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-white transition-all hover:-translate-y-px hover:bg-[#1ebe5d] max-[480px]:w-full max-[480px]:justify-center"
-              >
-                Quero saber mais — entrar em contato
-                <ArrowRight className="h-3.5 w-3.5" />
-              </a>
+              <div className="flex flex-wrap gap-3 max-[480px]:flex-col">
+                <button className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
+                  {program.cta}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <a
+                  href="https://wa.me/5521981126981"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#25D366] px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-white transition-all hover:-translate-y-px hover:bg-[#1ebe5d]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Falar com a equipe
+                </a>
+              </div>
             ) : (
-              <button className="rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent max-[480px]:w-full max-[480px]:text-center">
+              <button className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
                 {program.cta}
-                <ArrowRight className="ml-2 inline-block h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
