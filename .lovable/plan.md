@@ -1,100 +1,122 @@
-## Plano: Reestruturação completa da trilha profissional
+## Plano: Filtro de preço honesto + reordenação do fluxo + sugestões clicáveis
 
-### 1. Nova S2A — 4 caminhos para profissionais
+Vou consertar 4 problemas estruturais ao mesmo tempo, porque eles se afetam mutuamente.
 
-Substituir as 3 opções atuais (`prof_ferramentas`, `prof_marca`, `prof_negocio`) por **4 novos caminhos**:
+---
 
-| Key | Título | Descrição |
-|---|---|---|
-| `prof_aprofundar` | Quero me aprofundar e me especializar | Ampliar repertório técnico e diferenciar minha presença no mercado com especializações |
-| `prof_crescer` | Quero crescer ou estruturar meu negócio | Já tenho algo rodando e preciso de estratégia, organização e direção comercial |
-| `prof_formacao` | Quero fazer outra formação completa | Tornar-me Sommelier ou Tea Blender com formação profissionalizante |
-| `prof_ferramentas` | Quero ferramentas de IA para o meu dia a dia | IAs aplicadas: análise sensorial, formulação de blends, estratégia de negócio |
+### Problema 1 — A pergunta "Em qual frente de aprofundamento?" aparece ANTES do investimento
 
-### 2. Nova S3 por caminho profissional
+Hoje o fluxo profissional é: S1 → S2A → **S3 (qual especialização)** → S4 (comprometimento) → S4B (investimento) → resultado.
 
-**`prof_aprofundar`** → S3 com 3 especializações como opções (ordem: Eventos, Harmonização, Neurogastronomia por último, conforme solicitado):
-- `esp_eventos` — Especialização em Eventos com Chá (R$ 1.530)
-- `esp_harm` — Especialização em Harmonização (R$ 1.530)
-- `esp_neuro` — Especialização em Neurogastronomia (R$ 1.997)
+Se a pessoa só pode pagar até R$ 100, não faz sentido ter perguntado qual especialização ela quer (custam R$ 1.530–1.997).
 
-A escolha define o programa principal mostrado no resultado.
+**Correção (em `diagnosticEngine.ts`, função `getNextScreen`):**
 
-**`prof_crescer`** → mantém a S3 atual de `prof_negocio` (posicionamento/vendas/estrutura/escala) com sub-perguntas existentes. Resultado direciona para **Tea Mind Arquitetura Comercial** (em vez de Sprint Smart) quando comprometimento/investimento for alto; mantém Sprint Smart para casos de reorganização inicial.
+- Para `prof_aprofundar`, `prof_formacao` e `prof_ferramentas` (e suas equivalentes da trilha estudando), **pular S3** e ir direto para S4 → S4A → S4B.
+- Após S4B, se o investimento couber no programa, mostrar uma **nova tela `s3_late`** que faz a pergunta de consciência (qual especialização / qual formação / qual IA). Só depois → resultado.
+- Se o investimento NÃO couber (`inv_micro` / `inv_entrada`), pular `s3_late` e ir direto ao `s5b` (entry result), já com a mensagem honesta de "seu ideal seria X, mas para começar temos Y".
+- Para `prof_crescer`, manter S3 antes (porque as sub-perguntas dependem disso e ajudam o diagnóstico independente da faixa).
 
-**`prof_formacao`** → S3 nova: "Qual caminho de formação faz mais sentido pra você?"
-- `form_sommelier` — Atuar com chá (Sommelier)
-- `form_blender` — Criar minha linha de produtos (Tea Blender)
-- `form_ambos` — Ainda não decidi / quero ver os dois
+**Mudanças concretas:**
+- Adicionar screen `s3_late` em `getScreenData` (renderiza a mesma `consciousnessQuestions[intent]`, mas vem depois).
+- Atualizar `stepMap` / `labelMap` para incluir `s3_late`.
+- Em `getNextScreen`, no fim de `s4b`: decidir entre `s5`, `s3_late` ou `s5b` baseado em intent + investimento.
 
-**`prof_ferramentas`** → mantém S3 atual (ia/esp/eventos), mas simplifica: sempre leva para resultado das IAs.
+---
 
-### 3. Novo resultado: programa duplo lado a lado
+### Problema 2 — Filtro de preço está frouxo (oferece R$ 4.500 para quem só tem R$ 2k)
 
-Quando o usuário escolhe `form_ambos` (ou cai em casos onde os dois programas se aplicam), o `ResultScreen` mostra **dois cards de programa em paralelo** em vez de um só:
-- Card A: Tea Mind Atuação com Chá (Sommelier) — R$ 4.500
-- Card B: Tea Mind Laboratório de Marcas de Chá (Tea Blender) — R$ 4.500
+**Correção:** definir um teto numérico por faixa e aplicar em `getProgram`.
 
-**Mudanças técnicas:**
-- Adicionar tipo `ProgramDualResult = { programs: ProgramData[] }`
-- `getProgram()` pode retornar `ProgramData | { dual: true; programs: ProgramData[] }`
-- `ResultScreen` detecta o caso dual e renderiza dois cards verticalmente (mobile) ou lado a lado em md+ com versão compacta de cada (badge, título, subtítulo, "para quem é" reduzido, includes principais, preço, dois botões: Comprar + Falar com equipe)
+```
+inv_micro    → teto R$ 100
+inv_entrada  → teto R$ 300
+inv_medio    → teto R$ 2.000
+inv_programa → teto R$ 5.000
+inv_alto     → sem teto
+```
 
-### 4. Roteamento por investimento (mantendo faixas atuais)
+Na nova função `getProgram`:
+1. Calcula o **programa ideal** baseado em intent + s3.
+2. Se `priceOf(ideal) <= teto[inv]` → retorna ideal normalmente.
+3. Se exceder → retorna um novo formato `DowngradeResult` que diz:
+   > "O programa ideal para o seu objetivo é **{ideal.program}** (R$ {ideal.price}). Para o momento atual de investimento, recomendamos começar por: **{alternativa em budget}**."
 
-Lógica nova em `getProgram()` para profissionais:
+`DowngradeResult` reaproveita o card do entry result + um banner no topo com o programa ideal (ainda clicável para a página de detalhe, mas sem botão de compra grande).
 
-| Caminho | inv_micro/entrada | inv_medio | inv_programa (R$2k–5k) | inv_alto (R$6k+) |
-|---|---|---|---|---|
-| prof_aprofundar | EntryResult (livro/IAs) | Especialização escolhida (R$1.530–1.997) | Especialização escolhida | Full Experience |
-| prof_crescer | EntryResult (Business AI) | Sprint Smart (R$ 4.500) — único caminho viável | Sprint Smart | **Arquitetura Comercial** |
-| prof_formacao | EntryResult (livro/IAs) | EntryResult (não dá pra fazer formação completa) | Atuação ou Laboratório (escolha do usuário) | Full Experience ou dual |
-| prof_ferramentas | IAs avulsas (R$75/mês) | Combo IAs (R$998/ano) | Combo + 1 especialização | Full Experience |
+**Tipo novo:**
+```ts
+export type DowngradeResult = {
+  downgrade: true;
+  ideal: ProgramData;        // o que seria ideal
+  reachable: EntryResult;    // o que está ao alcance agora
+  message: string;           // "Seu programa ideal..."
+};
+export type ProgramResult = ProgramData | DualResult | DowngradeResult;
+```
 
-Para `inv_medio` em `prof_crescer` e `prof_formacao`, a tela de entrada (s5b) ganha bridge específico explicando que o investimento mínimo viável para esse caminho é maior — sugerindo livro/curso introdutório como ponte.
+`isDowngradeResult()` helper, e `ResultScreen.tsx` ganha um terceiro branch.
 
-### 5. Sugestões clicáveis em "Você também pode começar por aqui"
+---
 
-Cada item em `program.secondary` ganha um campo opcional `slug` que aponta para uma rota interna. Ao clicar, navega para uma página de detalhe do programa.
+### Problema 3 — Sugestões secundárias devem respeitar a faixa de preço
 
-**Novas rotas e páginas:**
-- `/programa/atuacao-com-cha` — Tea Mind Atuação com Chá
-- `/programa/laboratorio-de-marcas` — Tea Mind Laboratório de Marcas
-- `/programa/full-experience` — Tea Mind Full Experience
-- `/programa/sprint-smart` — Tea Mind Sprint Smart
-- `/programa/arquitetura-comercial` — Tea Mind Arquitetura Comercial
-- `/programa/especializacao-neurogastronomia`
-- `/programa/especializacao-eventos`
-- `/programa/especializacao-harmonizacao`
-- `/programa/ias` — Combo Sensory + Blend + Business AI
-- `/programa/livro` — Livro Como Criar Sua Empresa de Chá
-- `/programa/xicara-perfeita` — A Xícara de Chá Perfeita
+Hoje `programs.atuacao.secondary` lista `laboratorio` (R$4.500) e `full` (Consulte). Se a pessoa caiu no Atuação porque tinha `inv_alto`, faz sentido. Se caiu porque era a melhor opção dentro da faixa, NÃO faz.
 
-**Implementação:**
-- Criar `src/data/programDetails.ts` centralizando o conteúdo rico de cada programa (reaproveita constantes já existentes: `ATUACAO_FOR_WHOM`, `LAB_FOR_WHOM`, `FULL_FOR_WHOM`, etc.)
-- Criar componente `src/pages/ProgramDetail.tsx` que lê o slug pela URL e renderiza o conteúdo (mesmo visual do resultado atual mas em página própria, com botão "Voltar ao diagnóstico" e botões Comprar + Falar com equipe)
-- Adicionar rotas em `src/App.tsx`
-- Atualizar todos os `secondary` em `programs` para incluir o `slug` correspondente
-- No `ResultScreen.tsx`, transformar cada item de `secondary` em `<Link to={...}>` com hover state mais visível (cursor pointer, seta indicativa)
+**Correção:** trocar `secondary: SecondaryItem[]` estático por uma função `getSecondaryFor(programKey, invKey)` que devolve sempre 2-3 itens **dentro da faixa do usuário ou imediatamente próximos**, priorizando:
+1. Itens de mesma categoria com preço ≤ teto.
+2. Se nada da categoria couber, livro / XCP / IAs individuais como entry coerente.
 
-### 6. EntryResult (s5b) com itens clicáveis
+Cada item já tem `slug`, então a clicabilidade vem de graça.
 
-Os cards de produto em `EntryResult` (livro, XCP, IAs) também ganham `slug` e ficam clicáveis para a respectiva página de detalhe.
+`programs[*].secondary` continua como fallback estático para casos default.
 
-### Resumo de arquivos
+---
 
-| Arquivo | Mudança |
+### Problema 4 — Sugestões não são clicáveis
+
+**Correção em duas partes:**
+
+**a) Criar a rota interna `/programa/:slug`**
+- Novo arquivo `src/pages/ProgramDetail.tsx`: página simples que recebe `:slug`, faz lookup em `programs` (e numa pequena tabela de produtos não-programa: livro, xcp, ias individuais) e renderiza usando o mesmo `ProgramResultView`. Inclui botão "Voltar para o diagnóstico".
+- Adicionar `<Route path="/programa/:slug" element={<ProgramDetail />} />` em `src/App.tsx`.
+
+**b) Tornar os cards secundários clicáveis**
+- Em `ResultScreen.tsx`, trocar a `<div>` da seção "Você também pode começar por aqui" por `<Link to={`/programa/${item.slug}`}>` quando `slug` existe. Adicionar ícone de seta e hover state.
+- Mesma coisa nos cards do `EntryResultView` (livro, XCP, IAs) — adicionar `slug` neles e linkar.
+
+---
+
+### Problema 5 — Trilha do estudante deve ser igual à do profissional
+
+**Correção:**
+- Em `getNextScreen`, quando `s1 === "estudando"`, encaminhar para `s2a` (mesma tela do profissional) em vez de `s2b`.
+- Remover/manter S2B só como deprecated (não é roteada mais, mas mantida no código por hora para não quebrar nada).
+- Em `getProgram`, o bloco `rel === "estudando"` passa a usar a mesma lógica que `rel === "profissional"`.
+- A pergunta "Sou profissional / Estou estudando / Iniciante" do S1 continua, porque ainda informa a comunicação (linguagem usada nas telas, badge, etc.) — mas o roteamento de intent é o mesmo.
+
+---
+
+### Arquivos a tocar
+
+| Arquivo | O quê |
 |---|---|
-| `src/lib/diagnosticEngine.ts` | Nova S2A (4 caminhos), novas S3 (`prof_aprofundar`, `prof_formacao`), tipo `ProgramData.secondary` ganha `slug?: string`, `EntryProduct` ganha `slug?: string`, retorno de `getProgram()` pode ser dual, novos programas para especializações roteadas por escolha, lógica de routing reescrita por inv |
-| `src/data/programDetails.ts` (novo) | Mapa slug → conteúdo rico do programa |
-| `src/pages/ProgramDetail.tsx` (novo) | Página de detalhe lendo `:slug` da rota |
-| `src/App.tsx` | Adicionar rota `/programa/:slug` |
-| `src/components/diagnostic/ResultScreen.tsx` | Suporte a resultado dual (dois cards), `secondary` clicável via `<Link>`, `EntryResult` cards clicáveis |
-| `src/components/diagnostic/DiagnosticFlow.tsx` | Pequenos ajustes se necessário (sem mudança estrutural) |
+| `src/lib/diagnosticEngine.ts` | Nova tela `s3_late`; novo tipo `DowngradeResult`; `getProgram` reescrito com filtro de preço numérico; `getSecondaryFor` dinâmico; `getNextScreen` reordenado; estudando → mesmo fluxo do profissional |
+| `src/components/diagnostic/DiagnosticFlow.tsx` | Renderizar `s3_late` (reutiliza o branch `options`); atualizar progress |
+| `src/components/diagnostic/ResultScreen.tsx` | Branch para `DowngradeResult` (banner do ideal + entry cards); secundários como `<Link>` clicáveis; cards do EntryResult clicáveis |
+| `src/pages/ProgramDetail.tsx` (novo) | Página `/programa/:slug` reusando `ProgramResultView` |
+| `src/pages/Index.tsx` | Atualizar tipo `ProgramResult` no estado para incluir `DowngradeResult` e ajustar o `recommended_program` enviado ao Supabase |
+| `src/App.tsx` | Rota `/programa/:slug` |
 
 ### O que NÃO muda
-- Trilhas `estudando` e `iniciante` (faremos depois, conforme solicitado)
-- Faixas de investimento (mantidas)
-- Welcome (s0), S1, S4, S4a, S4b
-- Visual, cores, tipografia
-- Lead capture e persistência
+- Design visual, cores, tipografia, animações
+- Tela S1, S4 (comprometimento), S4A (informativa), S4B (investimento)
+- Conteúdo dos programas (descrições, includes, forWhom)
+- Tabela `diagnostic_leads` no Supabase
+- Trilha "iniciante" mantém suas telas próprias (S2C) por hora — você disse "depois faremos os outros públicos", então só mexo no profissional + estudante agora
+
+### Resultado esperado
+- Profissional com `inv_medio` que pediu "fazer outra formação" → recebe `DowngradeResult`: "Seu ideal é Atuação com Chá (R$ 4.500). Para R$ 2k, comece pelas IAs ou pela Especialização em Eventos (R$ 1.530)" — com cards clicáveis.
+- Profissional com `inv_alto` que pediu "aprofundar" → S4B → `s3_late` (qual especialização?) → resultado normal com Full Experience ou a especialização escolhida.
+- Profissional com `inv_micro` que pediu "aprofundar" → S4B → pula `s3_late` direto para entry result (IAs / livro) com mensagem honesta.
+- Card "Tea Mind Laboratório de Marcas" no resultado vira link → `/programa/laboratorio-de-marcas`.
