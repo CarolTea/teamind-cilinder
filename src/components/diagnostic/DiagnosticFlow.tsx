@@ -12,7 +12,7 @@ import {
   buildEntryResult,
   getSubQuestions,
   type DiagnosticState,
-  type ProgramData,
+  type ProgramResult,
   type EntryResult,
   type SubQuestion,
 } from "@/lib/diagnosticEngine";
@@ -20,7 +20,7 @@ import teaHubLogo from "@/assets/tea-hub-logo.png";
 import { ArrowLeft, MessageCircle, Check } from "lucide-react";
 
 interface DiagnosticFlowProps {
-  onResult: (program: ProgramData, state: DiagnosticState) => void;
+  onResult: (program: ProgramResult, state: DiagnosticState) => void;
   onEntryResult: (entry: EntryResult, state: DiagnosticState) => void;
 }
 

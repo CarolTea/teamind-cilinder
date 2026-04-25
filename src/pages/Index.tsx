@@ -4,18 +4,23 @@ import DiagnosticFlow from "@/components/diagnostic/DiagnosticFlow";
 import LeadCapture from "@/components/diagnostic/LeadCapture";
 import ResultScreen from "@/components/diagnostic/ResultScreen";
 import { supabase } from "@/integrations/supabase/client";
-import type { ProgramData, EntryResult, DiagnosticState } from "@/lib/diagnosticEngine";
+import {
+  isDualResult,
+  type ProgramResult,
+  type EntryResult,
+  type DiagnosticState,
+} from "@/lib/diagnosticEngine";
 import type { Json } from "@/integrations/supabase/types";
 
 type Stage = "flow" | "lead" | "result";
 
 const Index = () => {
   const [stage, setStage] = useState<Stage>("flow");
-  const [program, setProgram] = useState<ProgramData | undefined>();
+  const [program, setProgram] = useState<ProgramResult | undefined>();
   const [entryResult, setEntryResult] = useState<EntryResult | undefined>();
   const [diagnosticState, setDiagnosticState] = useState<DiagnosticState | null>(null);
 
-  const handleResult = (prog: ProgramData, state: DiagnosticState) => {
+  const handleResult = (prog: ProgramResult, state: DiagnosticState) => {
     setProgram(prog);
     setEntryResult(undefined);
     setDiagnosticState(state);
@@ -31,14 +36,25 @@ const Index = () => {
 
   const handleLeadSubmit = async (name: string, email: string, whatsapp: string) => {
     try {
-      await supabase.from("diagnostic_leads").insert([{
-        name,
-        email,
-        whatsapp,
-        answers: ({ ...diagnosticState?.answers, subAnswers: diagnosticState?.subAnswers }) as unknown as Json,
-        recommended_profile: diagnosticState?.answers.s1 ?? null,
-        recommended_program: program?.program ?? entryResult?.cards[0]?.name ?? null,
-      }]);
+      const recommended = program
+        ? isDualResult(program)
+          ? program.programs.map((p) => p.program).join(" + ")
+          : program.program
+        : entryResult?.cards[0]?.name ?? null;
+
+      await supabase.from("diagnostic_leads").insert([
+        {
+          name,
+          email,
+          whatsapp,
+          answers: ({
+            ...diagnosticState?.answers,
+            subAnswers: diagnosticState?.subAnswers,
+          }) as unknown as Json,
+          recommended_profile: diagnosticState?.answers.s1 ?? null,
+          recommended_program: recommended,
+        },
+      ]);
     } catch (err) {
       console.error("Failed to save lead:", err);
     }
@@ -58,9 +74,7 @@ const Index = () => {
         {stage === "flow" && (
           <DiagnosticFlow key="flow" onResult={handleResult} onEntryResult={handleEntryResult} />
         )}
-        {stage === "lead" && (
-          <LeadCapture key="lead" onSubmit={handleLeadSubmit} />
-        )}
+        {stage === "lead" && <LeadCapture key="lead" onSubmit={handleLeadSubmit} />}
         {stage === "result" && (
           <ResultScreen
             key="result"
