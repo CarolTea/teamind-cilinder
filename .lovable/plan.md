@@ -1,87 +1,100 @@
-## Plano: Renomear programas, adicionar conteúdo detalhado e ajustar botões
+## Plano: Reestruturação completa da trilha profissional
 
-### 1. Renomear programas e atualizar conteúdo (em `src/lib/diagnosticEngine.ts`)
+### 1. Nova S2A — 4 caminhos para profissionais
 
-**Mapeamento dos novos nomes oficiais:**
+Substituir as 3 opções atuais (`prof_ferramentas`, `prof_marca`, `prof_negocio`) por **4 novos caminhos**:
 
-| Programa atual | Novo nome oficial | Subtítulo |
-|----------------|-------------------|-----------|
-| `estud_profissao_default` / `inic_profissao_default` ("Tea Mind Experiências com Chá") | **Tea Mind Atuação com Chá** | Sommelier de Chá |
-| `prof_marca_default` / `estud_produto_default` / `inic_produto_default` ("Tea Mind Laboratório de Marcas") | **Tea Mind Laboratório de Marcas de Chá** | Tea Blender |
-| `prof_negocio_estrutura` ("Tea Mind Reestruturação") | **Tea Mind Sprint Smart** | (Aceleração) |
-| `prof_negocio_escala` ("Tea Mind Arquitetura do Negócio") | **Tea Mind Arquitetura Comercial** | (Aceleração — em breve) |
-| Novo programa para perfil de alto investimento | **Tea Mind Full Experience** | (Programa premium completo) |
+| Key | Título | Descrição |
+|---|---|---|
+| `prof_aprofundar` | Quero me aprofundar e me especializar | Ampliar repertório técnico e diferenciar minha presença no mercado com especializações |
+| `prof_crescer` | Quero crescer ou estruturar meu negócio | Já tenho algo rodando e preciso de estratégia, organização e direção comercial |
+| `prof_formacao` | Quero fazer outra formação completa | Tornar-me Sommelier ou Tea Blender com formação profissionalizante |
+| `prof_ferramentas` | Quero ferramentas de IA para o meu dia a dia | IAs aplicadas: análise sensorial, formulação de blends, estratégia de negócio |
 
-### 2. Expandir o tipo `ProgramData` para suportar conteúdo rico
+### 2. Nova S3 por caminho profissional
 
-Adicionar campos opcionais para os programas premium (≥ R$ 4.499) terem mais conteúdo:
+**`prof_aprofundar`** → S3 com 3 especializações como opções (ordem: Eventos, Harmonização, Neurogastronomia por último, conforme solicitado):
+- `esp_eventos` — Especialização em Eventos com Chá (R$ 1.530)
+- `esp_harm` — Especialização em Harmonização (R$ 1.530)
+- `esp_neuro` — Especialização em Neurogastronomia (R$ 1.997)
 
-```typescript
-export type ProgramData = {
-  badge: string;
-  title: string;
-  desc: string;
-  program: string;
-  subtitle?: string;          // ex: "Sommelier de Chá", "Tea Blender"
-  tagline: string;
-  longDescription?: string[]; // parágrafos descritivos sobre o programa
-  forWhom?: string[];         // bullets "Para quem é"
-  includes: string[];         // o que inclui (já existe — usar para "O que inclui")
-  howItWorks?: string;        // texto curto sobre direcionamento
-  price: string;
-  cta: string;
-  secondary: { name: string; price: string }[];
-  note: string;
-  isPremium?: boolean;        // computado/flag para mostrar dois botões
-};
-```
+A escolha define o programa principal mostrado no resultado.
 
-### 3. Atualizar conteúdo dos 5 programas premium principais
+**`prof_crescer`** → mantém a S3 atual de `prof_negocio` (posicionamento/vendas/estrutura/escala) com sub-perguntas existentes. Resultado direciona para **Tea Mind Arquitetura Comercial** (em vez de Sprint Smart) quando comprometimento/investimento for alto; mantém Sprint Smart para casos de reorganização inicial.
 
-Para cada um, adicionar com base no texto enviado:
-- **Tea Mind Atuação com Chá** (Sommelier): texto "Para quem é", "O que inclui" expandido, "Como funciona o direcionamento"
-- **Tea Mind Laboratório de Marcas de Chá** (Tea Blender): mesmo
-- **Tea Mind Full Experience**: novo programa premium completo com Tea Box dupla, 6 Encontros, 36 meses
-- **Tea Mind Sprint Smart**: texto sobre diagnóstico estratégico, o que inclui (3 sessões, 30 dias suporte etc.)
-- **Tea Mind Arquitetura Comercial**: texto "em breve, fale com a equipe"
+**`prof_formacao`** → S3 nova: "Qual caminho de formação faz mais sentido pra você?"
+- `form_sommelier` — Atuar com chá (Sommelier)
+- `form_blender` — Criar minha linha de produtos (Tea Blender)
+- `form_ambos` — Ainda não decidi / quero ver os dois
 
-As especializações (Eventos, Harmonização, Neurogastronomia) também ganham descrições mais ricas conforme o texto.
+**`prof_ferramentas`** → mantém S3 atual (ia/esp/eventos), mas simplifica: sempre leva para resultado das IAs.
 
-### 4. Ajustar botões em `src/components/diagnostic/ResultScreen.tsx`
+### 3. Novo resultado: programa duplo lado a lado
 
-**Lógica nova para a seção "Price + CTA":**
+Quando o usuário escolhe `form_ambos` (ou cai em casos onde os dois programas se aplicam), o `ResultScreen` mostra **dois cards de programa em paralelo** em vez de um só:
+- Card A: Tea Mind Atuação com Chá (Sommelier) — R$ 4.500
+- Card B: Tea Mind Laboratório de Marcas de Chá (Tea Blender) — R$ 4.500
 
-- Se `parsePriceValue(program.price) >= 4499 || program.price === "Consulte"`:
-  - Mostrar **dois botões lado a lado**:
-    1. Botão de compra (escuro/foreground) com texto `program.cta`
-    2. Botão verde WhatsApp "Falar com a equipe"
-- Caso contrário (livros, IAs avulsas, especializações abaixo de R$ 4.499):
-  - Apenas o **botão de compra** (foreground), sem o botão verde
+**Mudanças técnicas:**
+- Adicionar tipo `ProgramDualResult = { programs: ProgramData[] }`
+- `getProgram()` pode retornar `ProgramData | { dual: true; programs: ProgramData[] }`
+- `ResultScreen` detecta o caso dual e renderiza dois cards verticalmente (mobile) ou lado a lado em md+ com versão compacta de cada (badge, título, subtítulo, "para quem é" reduzido, includes principais, preço, dois botões: Comprar + Falar com equipe)
 
-### 5. Renderizar o novo conteúdo rico no `ResultScreen.tsx`
+### 4. Roteamento por investimento (mantendo faixas atuais)
 
-Adicionar (apenas quando os campos existem) seções no card do programa:
-- **Subtítulo** (ex: "Sommelier de Chá") logo abaixo do nome do programa
-- **`longDescription`** — parágrafos explicativos
-- **`forWhom`** — lista "Para quem é" com bullets ◆
-- **`includes`** — manter como tags, mas também listar como "O que inclui" com ✓ se houver `longDescription`
-- **`howItWorks`** — bloco "Como funciona o direcionamento"
+Lógica nova em `getProgram()` para profissionais:
 
-Layout: o card cresce verticalmente; mantém o gradient top border, preço e CTAs no fim.
+| Caminho | inv_micro/entrada | inv_medio | inv_programa (R$2k–5k) | inv_alto (R$6k+) |
+|---|---|---|---|---|
+| prof_aprofundar | EntryResult (livro/IAs) | Especialização escolhida (R$1.530–1.997) | Especialização escolhida | Full Experience |
+| prof_crescer | EntryResult (Business AI) | Sprint Smart (R$ 4.500) — único caminho viável | Sprint Smart | **Arquitetura Comercial** |
+| prof_formacao | EntryResult (livro/IAs) | EntryResult (não dá pra fazer formação completa) | Atuação ou Laboratório (escolha do usuário) | Full Experience ou dual |
+| prof_ferramentas | IAs avulsas (R$75/mês) | Combo IAs (R$998/ano) | Combo + 1 especialização | Full Experience |
 
-### 6. Decidir quando o "Tea Mind Full Experience" é recomendado
+Para `inv_medio` em `prof_crescer` e `prof_formacao`, a tela de entrada (s5b) ganha bridge específico explicando que o investimento mínimo viável para esse caminho é maior — sugerindo livro/curso introdutório como ponte.
 
-Adicionar na lógica `getProgram`: para perfis com `inv === "inv_alto"` em rotas profissionais/marca, recomendar **Tea Mind Full Experience** em vez do programa padrão. Manter `Arquitetura Comercial` apenas para escala de negócio profissional já estruturado.
+### 5. Sugestões clicáveis em "Você também pode começar por aqui"
 
-### Resumo dos arquivos
+Cada item em `program.secondary` ganha um campo opcional `slug` que aponta para uma rota interna. Ao clicar, navega para uma página de detalhe do programa.
+
+**Novas rotas e páginas:**
+- `/programa/atuacao-com-cha` — Tea Mind Atuação com Chá
+- `/programa/laboratorio-de-marcas` — Tea Mind Laboratório de Marcas
+- `/programa/full-experience` — Tea Mind Full Experience
+- `/programa/sprint-smart` — Tea Mind Sprint Smart
+- `/programa/arquitetura-comercial` — Tea Mind Arquitetura Comercial
+- `/programa/especializacao-neurogastronomia`
+- `/programa/especializacao-eventos`
+- `/programa/especializacao-harmonizacao`
+- `/programa/ias` — Combo Sensory + Blend + Business AI
+- `/programa/livro` — Livro Como Criar Sua Empresa de Chá
+- `/programa/xicara-perfeita` — A Xícara de Chá Perfeita
+
+**Implementação:**
+- Criar `src/data/programDetails.ts` centralizando o conteúdo rico de cada programa (reaproveita constantes já existentes: `ATUACAO_FOR_WHOM`, `LAB_FOR_WHOM`, `FULL_FOR_WHOM`, etc.)
+- Criar componente `src/pages/ProgramDetail.tsx` que lê o slug pela URL e renderiza o conteúdo (mesmo visual do resultado atual mas em página própria, com botão "Voltar ao diagnóstico" e botões Comprar + Falar com equipe)
+- Adicionar rotas em `src/App.tsx`
+- Atualizar todos os `secondary` em `programs` para incluir o `slug` correspondente
+- No `ResultScreen.tsx`, transformar cada item de `secondary` em `<Link to={...}>` com hover state mais visível (cursor pointer, seta indicativa)
+
+### 6. EntryResult (s5b) com itens clicáveis
+
+Os cards de produto em `EntryResult` (livro, XCP, IAs) também ganham `slug` e ficam clicáveis para a respectiva página de detalhe.
+
+### Resumo de arquivos
 
 | Arquivo | Mudança |
-|---------|---------|
-| `src/lib/diagnosticEngine.ts` | Tipo `ProgramData` expandido, conteúdo rico de 5 programas, novo programa Full Experience, ajuste de roteamento para inv_alto |
-| `src/components/diagnostic/ResultScreen.tsx` | Botões duplos para premium, renderização de subtítulo/longDescription/forWhom/howItWorks |
+|---|---|
+| `src/lib/diagnosticEngine.ts` | Nova S2A (4 caminhos), novas S3 (`prof_aprofundar`, `prof_formacao`), tipo `ProgramData.secondary` ganha `slug?: string`, `EntryProduct` ganha `slug?: string`, retorno de `getProgram()` pode ser dual, novos programas para especializações roteadas por escolha, lógica de routing reescrita por inv |
+| `src/data/programDetails.ts` (novo) | Mapa slug → conteúdo rico do programa |
+| `src/pages/ProgramDetail.tsx` (novo) | Página de detalhe lendo `:slug` da rota |
+| `src/App.tsx` | Adicionar rota `/programa/:slug` |
+| `src/components/diagnostic/ResultScreen.tsx` | Suporte a resultado dual (dois cards), `secondary` clicável via `<Link>`, `EntryResult` cards clicáveis |
+| `src/components/diagnostic/DiagnosticFlow.tsx` | Pequenos ajustes se necessário (sem mudança estrutural) |
 
 ### O que NÃO muda
-- Lógica do diagnóstico (S0 → S1 → ... → S5)
-- Telas de pergunta, sub-perguntas, faixas de investimento
-- Resultados de baixo investimento (S5b — livro, IAs avulsas)
-- Design visual, cores e tipografia gerais
+- Trilhas `estudando` e `iniciante` (faremos depois, conforme solicitado)
+- Faixas de investimento (mantidas)
+- Welcome (s0), S1, S4, S4a, S4b
+- Visual, cores, tipografia
+- Lead capture e persistência
