@@ -238,16 +238,17 @@ function ProgramResultView({ program, onRestart, hideRestart }: { program: Progr
           </motion.p>
         )}
 
-        {/* Restart */}
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.0 }}
-          onClick={onRestart}
-          className="mt-4 w-full rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
-        >
-          Refazer o diagnóstico
-        </motion.button>
+        {!hideRestart && (
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.0 }}
+            onClick={onRestart}
+            className="mt-4 w-full rounded-sm border border-border px-5 py-2.5 font-body text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            Refazer o diagnóstico
+          </motion.button>
+        )}
       </div>
 
       {/* WhatsApp floating button */}
