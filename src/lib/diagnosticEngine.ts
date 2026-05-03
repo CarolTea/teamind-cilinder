@@ -561,7 +561,9 @@ export function getNextScreen(
   state: DiagnosticState
 ): { nextScreen: string; answerKey: string } {
   if (currentScreen === "s1") {
-    const next = chosenValue === "profissional" ? "s2a" : chosenValue === "estudando" ? "s2b" : "s2c";
+    // A (profissional) e B (estudando) seguem o mesmo caminho profissional.
+    // Apenas C (iniciante) tem fluxo separado.
+    const next = chosenValue === "iniciante" ? "s2c" : "s2a";
     return { nextScreen: next, answerKey: "s1" };
   }
 
@@ -1294,9 +1296,9 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   const inv = a.inv;
 
   // ──────────────────────────────────────
-  // PROFISSIONAL
+  // PROFISSIONAL + ESTUDANDO (mesma trilha)
   // ──────────────────────────────────────
-  if (rel === "profissional") {
+  if (rel === "profissional" || rel === "estudando") {
     // 1) APROFUNDAR / ESPECIALIZAR
     if (int === "prof_aprofundar") {
       // Investimento alto sempre leva ao Full
@@ -1337,18 +1339,6 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   }
 
   // ──────────────────────────────────────
-  // ESTUDANDO (mantido — será refinado em iteração futura)
-  // ──────────────────────────────────────
-  if (rel === "estudando") {
-    if (int === "estud_profissao") return programs.atuacao;
-    if (int === "estud_produto") return programs.laboratorio;
-    if (int === "estud_negocio") {
-      if (inv === "inv_alto") return programs.arquitetura;
-      return programs.estud_negocio_confusa;
-    }
-  }
-
-  // ──────────────────────────────────────
   // INICIANTE (mantido — será refinado em iteração futura)
   // ──────────────────────────────────────
   if (rel === "iniciante") {
@@ -1385,7 +1375,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     slug: "xicara-perfeita",
   };
 
-  if (rel === "profissional") {
+  if (rel === "profissional" || rel === "estudando") {
     const sensoryAI: EntryProduct = {
       name: "Tea Mind | Sensory AI",
       price: "R$ 75/mês",
@@ -1437,16 +1427,6 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       desc,
       cards: [sensoryAI, blenderAI, businessAI],
       bridge,
-    };
-  }
-
-  if (rel === "estudando") {
-    return {
-      title: "Ótimo começo — esse é o passo certo para o seu momento.",
-      desc: "Antes de um programa completo, consolidar sua base de conhecimento é o movimento mais inteligente que você pode fazer agora.",
-      cards: inv === "inv_micro" ? [livro] : [xcp, livro],
-      bridge:
-        "A Xícara de Chá Perfeita é o curso que coloca todo mundo na mesma página. Depois dele, o caminho para o programa certo fica muito mais claro.",
     };
   }
 
