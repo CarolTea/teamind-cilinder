@@ -1375,7 +1375,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     slug: "xicara-perfeita",
   };
 
-  if (rel === "profissional") {
+  if (rel === "profissional" || rel === "estudando") {
     const sensoryAI: EntryProduct = {
       name: "Tea Mind | Sensory AI",
       price: "R$ 75/mês",
