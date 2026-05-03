@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
@@ -8,24 +8,59 @@ interface LeadCaptureProps {
 }
 
 const SP_FORM_ID = "d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14";
-const SP_LOADER_SRC = "//web.webformscr.com/apps/fc3/build/loader.js";
+const SP_LOADER_SRC = "https://web.webformscr.com/apps/fc3/build/loader.js";
+
+declare global {
+  interface Window {
+    __sp_loader_loaded?: boolean;
+    SP?: { forms?: { render?: () => void } };
+  }
+}
 
 export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showFallback, setShowFallback] = useState(false);
 
   useEffect(() => {
-    // SendPulse loader injects the form wherever the <script sp-form-id="..."> tag sits.
-    // Append it inside the container so the form renders right there.
     const target = containerRef.current;
     if (!target) return;
-    const script = document.createElement("script");
-    script.src = SP_LOADER_SRC;
-    script.async = true;
-    script.setAttribute("sp-form-id", SP_FORM_ID);
-    target.appendChild(script);
+
+    // Insert the SendPulse marker script tag inside the container.
+    // The loader scans for any <script sp-form-id="..."> and renders the form
+    // immediately next to it.
+    target.innerHTML = `<script async src="${SP_LOADER_SRC}" sp-form-id="${SP_FORM_ID}"></script>`;
+
+    // Re-execute the inserted script (innerHTML doesn't run scripts).
+    const oldScript = target.querySelector("script[sp-form-id]");
+    if (oldScript) {
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = SP_LOADER_SRC;
+      s.setAttribute("sp-form-id", SP_FORM_ID);
+      oldScript.replaceWith(s);
+    }
+
+    // If the loader was already injected once, re-trigger render
+    if (window.__sp_loader_loaded && window.SP?.forms?.render) {
+      try {
+        window.SP.forms.render();
+      } catch (e) {
+        console.warn("SP.forms.render failed", e);
+      }
+    } else {
+      window.__sp_loader_loaded = true;
+    }
+
+    // Fallback: if nothing renders in 4s show a manual link
+    const timer = window.setTimeout(() => {
+      if (target && target.querySelectorAll("form, iframe").length === 0) {
+        setShowFallback(true);
+      }
+    }, 4000);
+
     return () => {
-      // Clear injected form on unmount
-      target.innerHTML = "";
+      window.clearTimeout(timer);
+      if (target) target.innerHTML = "";
     };
   }, []);
 
@@ -34,7 +69,7 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="flex min-h-screen flex-col items-center justify-center px-6"
+      className="flex min-h-screen flex-col items-center justify-center px-6 py-10"
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -56,7 +91,25 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
           Preencha seus dados abaixo para receber seu diagnóstico completo e personalizado por email.
         </p>
 
-        <div ref={containerRef} className="min-h-[200px]" />
+        <div
+          ref={containerRef}
+          className="min-h-[260px] rounded-lg border border-border bg-card p-4"
+        />
+
+        {showFallback && (
+          <p className="mt-3 text-center font-body text-xs text-muted-foreground">
+            O formulário demorou para carregar.{" "}
+            <a
+              href={`https://forms.sendpulse.com/${SP_FORM_ID}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline"
+            >
+              Abrir em nova janela
+            </a>
+            .
+          </p>
+        )}
 
         <Button
           type="button"
