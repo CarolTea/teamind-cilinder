@@ -217,9 +217,12 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7 }}
           >
-            <h3 className="mb-3 font-body text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <h3 className="mb-1 font-body text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
               Você também pode começar por aqui
             </h3>
+            <p className="mb-3 font-body text-[12px] italic text-muted-foreground/80">
+              Clique em uma opção para ver os detalhes do programa.
+            </p>
             <div className="flex flex-col gap-2">
               {program.secondary.map((item) => {
                 const target = findProgramBySlug(item.slug);
@@ -234,12 +237,12 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }
                     }}
-                    className="flex w-full items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left transition-colors hover:border-accent/40 hover:bg-accent/[0.04] disabled:cursor-default disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
+                    className="group flex w-full cursor-pointer items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left shadow-sm transition-all hover:-translate-y-px hover:border-accent hover:bg-accent/[0.06] hover:shadow-md disabled:cursor-default disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:border-border disabled:hover:bg-card disabled:hover:shadow-sm"
                   >
                     <span className="font-body text-sm font-medium text-foreground">{item.name}</span>
                     <span className="flex items-center gap-2 font-body text-[13px] text-accent">
                       {item.price}
-                      {target && <ArrowRight className="h-3.5 w-3.5" />}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </button>
                 );
