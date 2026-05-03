@@ -514,11 +514,11 @@ export function getScreenData(screenId: string, state: DiagnosticState): ScreenD
         "Sem julgamento — cada momento tem o investimento certo. Isso nos ajuda a indicar o caminho mais honesto e real para você.",
       showBack: true,
       options: [
-        { key: "inv_micro", title: "Quero começar com o mínimo possível", desc: "Com esse valor, você acessa conteúdo essencial para dar o primeiro passo com consciência" },
-        { key: "inv_entrada", title: "Posso investir um pouco mais para ter uma base sólida", desc: "Acesso a cursos introdutórios e ferramentas práticas que já fazem diferença" },
-        { key: "inv_medio", title: "Tenho um valor inicial para começar com mais profundidade", desc: "Especializações e formações focadas para construir com mais segurança e clareza" },
-        { key: "inv_programa", title: "Estou pronta para investir de verdade na minha formação", desc: "Programas completos com mentoria, acompanhamento e resultado real" },
-        { key: "inv_alto", title: "Quero o caminho mais completo e acelerado", desc: "Programas premium com suporte estratégico personalizado — para quem quer ir longe" },
+        { key: "inv_micro", title: "Até R$ 100 — começar com o mínimo possível", desc: "Conteúdo essencial para dar o primeiro passo com consciência" },
+        { key: "inv_entrada", title: "R$ 100 a R$ 300 — uma base sólida para começar", desc: "Cursos introdutórios e ferramentas práticas que já fazem diferença" },
+        { key: "inv_medio", title: "R$ 300 a R$ 2.000 — começar com mais profundidade", desc: "Especializações e formações focadas para construir com mais segurança e clareza" },
+        { key: "inv_programa", title: "R$ 2.000 a R$ 5.000 — formação completa com mentoria", desc: "Programas completos com mentoria, acompanhamento e resultado real" },
+        { key: "inv_alto", title: "R$ 5.000+ — caminho premium e acelerado", desc: "Programas premium com suporte estratégico personalizado — para quem quer ir longe" },
       ],
     };
   }
