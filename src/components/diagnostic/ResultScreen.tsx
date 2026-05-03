@@ -55,9 +55,11 @@ export default function ResultScreen({ program, entryResult, onRestart }: Result
   return null;
 }
 
-function ProgramResultView({ program, onRestart, hideRestart }: { program: ProgramData; onRestart: () => void; hideRestart?: boolean }) {
+function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: { program: ProgramData; onRestart: () => void; hideRestart?: boolean }) {
+  const [program, setProgram] = useState<ProgramData>(initialProgram);
   return (
     <motion.div
+      key={program.slug ?? program.program}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="flex min-h-screen flex-col items-center px-6 py-10"
