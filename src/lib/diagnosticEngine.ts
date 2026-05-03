@@ -1430,16 +1430,6 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     };
   }
 
-  if (rel === "estudando") {
-    return {
-      title: "Ótimo começo — esse é o passo certo para o seu momento.",
-      desc: "Antes de um programa completo, consolidar sua base de conhecimento é o movimento mais inteligente que você pode fazer agora.",
-      cards: inv === "inv_micro" ? [livro] : [xcp, livro],
-      bridge:
-        "A Xícara de Chá Perfeita é o curso que coloca todo mundo na mesma página. Depois dele, o caminho para o programa certo fica muito mais claro.",
-    };
-  }
-
   return {
     title: "Todo grande projeto começa com um primeiro passo honesto.",
     desc: "Antes de entrar no mercado de chá, entender como ele funciona é o investimento mais inteligente — e acessível — que você pode fazer hoje.",
