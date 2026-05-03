@@ -1,6 +1,12 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { isDualResult, type ProgramData, type ProgramResult, type EntryResult } from "@/lib/diagnosticEngine";
+import { isDualResult, programs, type ProgramData, type ProgramResult, type EntryResult } from "@/lib/diagnosticEngine";
+
+function findProgramBySlug(slug?: string): ProgramData | undefined {
+  if (!slug) return undefined;
+  return Object.values(programs).find((p) => p.slug === slug);
+}
 
 function parsePriceValue(price: string): number {
   const cleaned = price.replace(/[^\d]/g, "");
