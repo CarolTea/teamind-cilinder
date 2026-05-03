@@ -593,12 +593,7 @@ export function getNextScreen(
   }
 
   if (currentScreen === "s4b") {
-    // Faixas abaixo de R$ 2.000 vão para o entry result (produtos compatíveis com o orçamento).
-    // inv_programa e inv_alto seguem para s5 (programas completos).
-    const isLowInv =
-      chosenValue === "inv_micro" ||
-      chosenValue === "inv_entrada" ||
-      chosenValue === "inv_medio";
+    const isLowInv = chosenValue === "inv_micro" || chosenValue === "inv_entrada";
     return { nextScreen: isLowInv ? "s5b" : "s5", answerKey: "inv" };
   }
 
