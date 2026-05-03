@@ -1452,12 +1452,19 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     };
   }
 
+  // INICIANTE — apenas Livro/XCP, com bridge contextual ao programa permitido
+  const proxPrograma =
+    int === "inic_profissao"
+      ? "Atuar com Chá (R$ 4.500)"
+      : int === "inic_produto"
+      ? "Marca de Chá (R$ 4.500)"
+      : "Sprint Smart (R$ 4.500)";
+
   return {
     title: "Todo grande projeto começa com um primeiro passo honesto.",
     desc: "Antes de entrar no mercado de chá, entender como ele funciona é o investimento mais inteligente — e acessível — que você pode fazer hoje.",
     cards: inv === "inv_micro" ? [livro] : [xcp, livro],
-    bridge:
-      "Muita gente entra no mercado de chá sem entender como ele funciona. O Livro e o curso XCP existem exatamente para evitar isso — e te colocar no caminho certo desde o começo.",
+    bridge: `Quando estiver pronta para o próximo nível, ${proxPrograma} é o caminho natural para transformar essa base em atuação real.`,
   };
 }
 
