@@ -1299,33 +1299,28 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   const inv = a.inv;
 
   // ──────────────────────────────────────
-  // PROFISSIONAL + ESTUDANDO (mesma trilha)
+  // PROFISSIONAL (trilha completa)
   // ──────────────────────────────────────
-  if (rel === "profissional" || rel === "estudando") {
+  if (rel === "profissional") {
     // 1) APROFUNDAR / ESPECIALIZAR
     if (int === "prof_aprofundar") {
-      // Investimento alto sempre leva ao Full
       if (inv === "inv_alto") return programs.full;
       const key = ESPECIALIZACAO_MAP[con];
       if (key && programs[key]) return programs[key];
-      // Fallback: Neurogastronomia (mais robusta)
       return programs.esp_neuro;
     }
 
     // 2) CRESCER NEGÓCIO
     if (int === "prof_crescer") {
-      // Alto investimento ou explicitamente "escala" → Arquitetura Comercial
       if (inv === "inv_alto" || con === "escala") return programs.arquitetura;
-      // Caso geral → Sprint Smart
       return programs.sprint;
     }
 
-    // 3) FAZER OUTRA FORMAÇÃO
+    // 3) FAZER OUTRA FORMAÇÃO (única porta para Atuar/Marca/Full)
     if (int === "prof_formacao") {
       if (inv === "inv_alto") return programs.full;
       if (con === "form_sommelier") return programs.atuacao;
       if (con === "form_blender") return programs.laboratorio;
-      // form_ambos → resultado dual
       return {
         dual: true,
         intro:
@@ -1336,20 +1331,43 @@ export function getProgram(state: DiagnosticState): ProgramResult {
 
     // 4) FERRAMENTAS DE IA
     if (int === "prof_ferramentas") {
-      // Sempre direciona para o combo (a S3 só ajuda a contextualizar)
       return programs.ias_combo;
     }
   }
 
   // ──────────────────────────────────────
-  // INICIANTE (mantido — será refinado em iteração futura)
+  // ESTUDANDO — nunca recebe Atuar/Marca/Full nem XCP.
+  // Caminhos: Especializações, IAs, Sprint, Arquitetura.
+  // ──────────────────────────────────────
+  if (rel === "estudando") {
+    if (int === "estud_profissao") {
+      if (inv === "inv_alto") return programs.arquitetura;
+      // Especialização em Eventos (R$ 1.530) cabe em inv_medio
+      return programs.esp_eventos;
+    }
+    if (int === "estud_produto") {
+      if (inv === "inv_alto") return programs.arquitetura;
+      // Neurogastronomia (R$ 1.997) — base técnica para criar produto
+      return programs.esp_neuro;
+    }
+    if (int === "estud_negocio") {
+      if (inv === "inv_alto") return programs.arquitetura;
+      return programs.estud_negocio_confusa; // Sprint Smart
+    }
+  }
+
+  // ──────────────────────────────────────
+  // INICIANTE — apenas Livro, XCP, Atuar, Marca, Full, Sprint.
+  // Programas (R$ 4.500+) só com inv_programa ou inv_alto.
+  // Demais casos caem no entry (Livro/XCP) via getNextScreen.
   // ──────────────────────────────────────
   if (rel === "iniciante") {
-    if (int === "inic_profissao") return programs.atuacao;
-    if (int === "inic_produto") return programs.laboratorio;
+    const canAffordProgram = inv === "inv_programa" || inv === "inv_alto";
+    if (int === "inic_profissao" && canAffordProgram) return programs.atuacao;
+    if (int === "inic_produto" && canAffordProgram) return programs.laboratorio;
     if (int === "inic_negocio") {
-      if (inv === "inv_alto") return programs.arquitetura;
-      return programs.estud_negocio_confusa;
+      if (inv === "inv_alto") return programs.full;
+      if (inv === "inv_programa") return programs.estud_negocio_confusa; // Sprint
     }
   }
 
