@@ -593,7 +593,12 @@ export function getNextScreen(
   }
 
   if (currentScreen === "s4b") {
-    const isLowInv = chosenValue === "inv_micro" || chosenValue === "inv_entrada";
+    // Faixas abaixo de R$ 2.000 vão para o entry result (produtos compatíveis com o orçamento).
+    // inv_programa e inv_alto seguem para s5 (programas completos).
+    const isLowInv =
+      chosenValue === "inv_micro" ||
+      chosenValue === "inv_entrada" ||
+      chosenValue === "inv_medio";
     return { nextScreen: isLowInv ? "s5b" : "s5", answerKey: "inv" };
   }
 
@@ -1342,8 +1347,14 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   // INICIANTE (mantido — será refinado em iteração futura)
   // ──────────────────────────────────────
   if (rel === "iniciante") {
-    if (int === "inic_profissao") return programs.atuacao;
-    if (int === "inic_produto") return programs.laboratorio;
+    if (int === "inic_profissao") {
+      if (inv === "inv_alto") return programs.full;
+      return programs.atuacao;
+    }
+    if (int === "inic_produto") {
+      if (inv === "inv_alto") return programs.full;
+      return programs.laboratorio;
+    }
     if (int === "inic_negocio") {
       if (inv === "inv_alto") return programs.arquitetura;
       return programs.estud_negocio_confusa;
@@ -1375,6 +1386,36 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     slug: "xicara-perfeita",
   };
 
+  // Especializações e Combo IAs (compatíveis com inv_medio: R$ 300–2.000)
+  const espEventos: EntryProduct = {
+    name: "Especialização em Eventos com Chá",
+    price: "R$ 1.530",
+    desc: "Estruture experiências, workshops e jantares com padrão profissional.",
+    cta: "Ver especialização",
+    slug: "especializacao-eventos",
+  };
+  const espHarm: EntryProduct = {
+    name: "Especialização em Harmonização com Chás",
+    price: "R$ 1.530",
+    desc: "Domine harmonização entre chás e alimentos com a técnica HARCOR.",
+    cta: "Ver especialização",
+    slug: "especializacao-harmonizacao",
+  };
+  const espNeuro: EntryProduct = {
+    name: "Especialização em Neurogastronomia",
+    price: "R$ 1.997",
+    desc: "1ª especialização da América Latina em ciência sensorial e Método SENSO.",
+    cta: "Ver especialização",
+    slug: "especializacao-neurogastronomia",
+  };
+  const comboIAs: EntryProduct = {
+    name: "Combo Tea Mind IAs — Plano Anual",
+    price: "R$ 998/ano",
+    desc: "Acesso às três IAs (Sensory, Blend e Business) por um ano — economia frente aos planos individuais.",
+    cta: "Quero o combo",
+    slug: "ias",
+  };
+
   if (rel === "profissional" || rel === "estudando") {
     const sensoryAI: EntryProduct = {
       name: "Tea Mind | Sensory AI",
@@ -1398,7 +1439,30 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       slug: "ia-business",
     };
 
-    // Bridge contextual conforme caminho
+    // inv_medio (R$ 300–2.000): especializações + combo IAs cabem no orçamento
+    if (inv === "inv_medio") {
+      let title = "Com esse orçamento, uma especialização é o melhor investimento.";
+      let desc =
+        "Você já tem base profissional. Especializações são o que diferenciam quem atua no mercado — e cabem dentro do seu teto de investimento.";
+      let cards: EntryProduct[] = [espNeuro, espHarm, espEventos, comboIAs];
+      let bridge =
+        "Quando estiver pronta para um programa completo (R$ 4.500), Atuação com Chá, Laboratório de Marcas ou Sprint Smart são os próximos passos naturais.";
+
+      if (int === "prof_crescer") {
+        title = "Para crescer um negócio, comece com inteligência aplicada.";
+        desc =
+          "Dentro da sua faixa de investimento, o Combo IAs te dá inteligência estratégica imediata, e a especialização certa amplia sua diferenciação.";
+        cards = [comboIAs, espNeuro, espHarm];
+        bridge =
+          "Quando o orçamento permitir, o Sprint Smart (R$ 4.500) reorganiza o negócio com método e mentoria.";
+      } else if (int === "prof_ferramentas") {
+        cards = [comboIAs, sensoryAI, blenderAI, businessAI];
+      }
+
+      return { title, desc, cards, bridge };
+    }
+
+    // Bridge contextual para inv_micro / inv_entrada
     let bridge =
       "As IAs do Tea Mind foram projetadas para profissionais do chá. Elas não substituem seu conhecimento — ampliam ele com velocidade e precisão.";
     let title = "Ferramentas de IA para ampliar sua atuação profissional.";
@@ -1427,6 +1491,18 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       desc,
       cards: [sensoryAI, blenderAI, businessAI],
       bridge,
+    };
+  }
+
+  // ── INICIANTE ──
+  // inv_medio: já tem orçamento para uma especialização — começo sólido
+  if (inv === "inv_medio") {
+    return {
+      title: "Com esse orçamento, você pode começar com profundidade real.",
+      desc: "Antes de uma formação completa, uma especialização te dá base técnica diferenciada e cabe no seu teto de investimento — sem te empurrar para algo fora da sua realidade agora.",
+      cards: [espNeuro, espHarm, espEventos, xcp, livro],
+      bridge:
+        "Quando o investimento puder ser maior, os programas completos (R$ 4.500) — Atuação com Chá, Laboratório de Marcas ou Sprint Smart — são os próximos passos naturais.",
     };
   }
 
