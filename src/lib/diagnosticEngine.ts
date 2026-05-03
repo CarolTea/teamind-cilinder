@@ -561,7 +561,9 @@ export function getNextScreen(
   state: DiagnosticState
 ): { nextScreen: string; answerKey: string } {
   if (currentScreen === "s1") {
-    const next = chosenValue === "profissional" ? "s2a" : chosenValue === "estudando" ? "s2b" : "s2c";
+    // A (profissional) e B (estudando) seguem o mesmo caminho profissional.
+    // Apenas C (iniciante) tem fluxo separado.
+    const next = chosenValue === "iniciante" ? "s2c" : "s2a";
     return { nextScreen: next, answerKey: "s1" };
   }
 
