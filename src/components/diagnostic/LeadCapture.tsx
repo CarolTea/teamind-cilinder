@@ -1,41 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { z } from "zod";
-
-const leadSchema = z.object({
-  name: z.string().trim().min(2, "Por favor, informe seu nome").max(100),
-  email: z.string().trim().email("Informe um email válido").max(255),
-  whatsapp: z.string().trim().min(10, "Informe um WhatsApp válido").max(20),
-});
 
 interface LeadCaptureProps {
   onSubmit: (name: string, email: string, whatsapp: string) => void;
   isLoading?: boolean;
 }
 
-export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; email?: string; whatsapp?: string }>({});
+const SP_FORM_ID = "d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14";
+const SP_LOADER_SRC = "//web.webformscr.com/apps/fc3/build/loader.js";
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const result = leadSchema.safeParse({ name, email, whatsapp });
-    if (!result.success) {
-      const fieldErrors: { name?: string; email?: string; whatsapp?: string } = {};
-      result.error.issues.forEach((issue) => {
-        const field = issue.path[0] as "name" | "email" | "whatsapp";
-        fieldErrors[field] = issue.message;
-      });
-      setErrors(fieldErrors);
-      return;
-    }
-    setErrors({});
-    onSubmit(result.data.name, result.data.email, result.data.whatsapp);
-  };
+export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = SP_LOADER_SRC;
+    script.async = true;
+    script.setAttribute("sp-form-id", SP_FORM_ID);
+    containerRef.current?.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, []);
 
   return (
     <motion.div
@@ -61,57 +48,21 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
         </h2>
 
         <p className="mb-8 text-center font-body text-base text-muted-foreground">
-          Informe seus dados para receber seu diagnóstico completo e personalizado.
+          Preencha seus dados abaixo para receber seu diagnóstico completo e personalizado por email.
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Input
-              placeholder="Seu nome"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-12 rounded-xl font-body"
-              maxLength={100}
-            />
-            {errors.name && (
-              <p className="mt-1 text-sm text-destructive">{errors.name}</p>
-            )}
-          </div>
-          <div>
-            <Input
-              type="email"
-              placeholder="Seu melhor email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-12 rounded-xl font-body"
-              maxLength={255}
-            />
-            {errors.email && (
-              <p className="mt-1 text-sm text-destructive">{errors.email}</p>
-            )}
-          </div>
-          <div>
-            <Input
-              type="tel"
-              placeholder="Seu WhatsApp (com DDD)"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value.replace(/[^0-9+\-() ]/g, ""))}
-              className="h-12 rounded-xl font-body"
-              maxLength={20}
-            />
-            {errors.whatsapp && (
-              <p className="mt-1 text-sm text-destructive">{errors.whatsapp}</p>
-            )}
-          </div>
-          <Button
-            type="submit"
-            disabled={isLoading}
-            size="lg"
-            className="w-full rounded-xl py-6 font-body text-base font-medium"
-          >
-            {isLoading ? "Processando..." : "Ver meu diagnóstico"}
-          </Button>
-        </form>
+        <div ref={containerRef} className="min-h-[200px]" />
+
+        <Button
+          type="button"
+          onClick={() => onSubmit("", "", "")}
+          disabled={isLoading}
+          size="lg"
+          variant="outline"
+          className="mt-6 w-full rounded-xl py-6 font-body text-base font-medium"
+        >
+          {isLoading ? "Processando..." : "Já preenchi — ver meu diagnóstico"}
+        </Button>
 
         <p className="mt-6 text-center font-body text-xs text-muted-foreground">
           Seus dados são tratados com total privacidade.
