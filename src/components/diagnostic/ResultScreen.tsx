@@ -221,15 +221,29 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
               Você também pode começar por aqui
             </h3>
             <div className="flex flex-col gap-2">
-              {program.secondary.map((item) => (
-                <div
-                  key={item.name}
-                  className="flex items-center justify-between rounded-sm border border-border bg-card px-4 py-3 transition-colors hover:border-accent/40"
-                >
-                  <span className="font-body text-sm font-medium text-foreground">{item.name}</span>
-                  <span className="font-body text-[13px] text-accent">{item.price}</span>
-                </div>
-              ))}
+              {program.secondary.map((item) => {
+                const target = findProgramBySlug(item.slug);
+                return (
+                  <button
+                    key={item.name}
+                    type="button"
+                    disabled={!target}
+                    onClick={() => {
+                      if (target) {
+                        setProgram(target);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }
+                    }}
+                    className="flex w-full items-center justify-between rounded-sm border border-border bg-card px-4 py-3 text-left transition-colors hover:border-accent/40 hover:bg-accent/[0.04] disabled:cursor-default disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
+                  >
+                    <span className="font-body text-sm font-medium text-foreground">{item.name}</span>
+                    <span className="flex items-center gap-2 font-body text-[13px] text-accent">
+                      {item.price}
+                      {target && <ArrowRight className="h-3.5 w-3.5" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </motion.div>
         )}
