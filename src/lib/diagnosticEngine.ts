@@ -1173,6 +1173,108 @@ export const programs: Record<string, ProgramData> = {
     note: "",
     slug: "atuacao-com-cha",
   },
+
+  // ── Produtos de entrada (referenciados nas sugestões) ──
+  livro: {
+    badge: "Produto de entrada",
+    title: "Como Criar Sua Empresa de Chá.",
+    desc: "O mapa completo do mercado de chá em formato acessível. Ideal para entender o setor antes de qualquer investimento maior.",
+    program: "Livro: Como Criar Sua Empresa de Chá",
+    tagline: "Leitura essencial para quem quer empreender no universo do chá",
+    longDescription: [
+      "Um guia prático e estratégico que organiza tudo o que você precisa entender antes de investir tempo e dinheiro num negócio de chá.",
+      "Escrito para iniciantes que querem clareza real sobre o mercado, modelos de negócio e caminhos possíveis.",
+    ],
+    includes: ["Versão digital", "Acesso imediato"],
+    price: "R$ 47",
+    cta: "Quero o livro",
+    secondary: [
+      { name: "A Xícara de Chá Perfeita", price: "R$ 297", slug: "xicara-perfeita" },
+    ],
+    note: "Primeiro passo recomendado para iniciantes.",
+    slug: "livro",
+  },
+  xicara_perfeita: {
+    badge: "Curso introdutório",
+    title: "A Xícara de Chá Perfeita.",
+    desc: "Curso introdutório ao universo do chá. A base que qualquer pessoa precisa antes de empreender ou atuar na área.",
+    program: "A Xícara de Chá Perfeita",
+    tagline: "A base sensorial e técnica para começar com o pé direito",
+    longDescription: [
+      "O ponto de partida para quem quer construir repertório sensorial e técnico antes de partir para uma formação profissionalizante.",
+      "Conteúdo estruturado em vídeo-aulas, com material de apoio e degustações guiadas.",
+    ],
+    includes: ["Vídeo-aulas", "Material de apoio", "Acesso por 12 meses"],
+    price: "R$ 297",
+    cta: "Quero começar",
+    secondary: [
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47", slug: "livro" },
+    ],
+    note: "Ideal antes de qualquer formação avançada.",
+    slug: "xicara-perfeita",
+  },
+  ia_sensory: {
+    badge: "Ferramenta de IA",
+    title: "Sensory AI — análise sensorial assistida.",
+    desc: "Análise sensorial com IA — descreva aromas, sabores e perfis com precisão profissional.",
+    program: "Tea Mind | Sensory AI",
+    tagline: "Sua copiloto sensorial para descrever chás com precisão",
+    longDescription: [
+      "Construída sobre uma base proprietária de aromas, sabores e descritores sensoriais do mundo do chá.",
+      "Acelera laudos, fichas técnicas e descrições comerciais com consistência profissional.",
+    ],
+    includes: ["Acesso individual", "Atualizações contínuas", "Suporte"],
+    price: "R$ 75/mês",
+    cta: "Quero a Sensory AI",
+    secondary: [
+      { name: "Combo Tea Mind IAs — Plano Anual", price: "R$ 998/ano", slug: "ias" },
+      { name: "Blend AI individual", price: "R$ 75/mês", slug: "ia-blender" },
+      { name: "Business AI individual", price: "R$ 75/mês", slug: "ia-business" },
+    ],
+    note: "Acesso exclusivo para profissionais do chá.",
+    slug: "ia-sensory",
+  },
+  ia_blender: {
+    badge: "Ferramenta de IA",
+    title: "Blend AI — formulação inteligente.",
+    desc: "Formulação inteligente de blends com sugestões baseadas em perfis sensoriais.",
+    program: "Tea Mind | Blend AI",
+    tagline: "Co-criação de blends com lógica sensorial e técnica",
+    longDescription: [
+      "Sugere combinações de chás e ervas com base em objetivos sensoriais, comerciais e funcionais.",
+      "Ideal para tea blenders que precisam acelerar protótipos sem perder critério técnico.",
+    ],
+    includes: ["Acesso individual", "Biblioteca de ingredientes", "Suporte"],
+    price: "R$ 75/mês",
+    cta: "Quero a Blend AI",
+    secondary: [
+      { name: "Combo Tea Mind IAs — Plano Anual", price: "R$ 998/ano", slug: "ias" },
+      { name: "Sensory AI individual", price: "R$ 75/mês", slug: "ia-sensory" },
+      { name: "Business AI individual", price: "R$ 75/mês", slug: "ia-business" },
+    ],
+    note: "Recomendada para tea blenders e marcas em desenvolvimento.",
+    slug: "ia-blender",
+  },
+  ia_business: {
+    badge: "Ferramenta de IA",
+    title: "Business AI — estratégia para o seu negócio de chá.",
+    desc: "Estratégia, precificação e posicionamento com inteligência de mercado.",
+    program: "Tea Mind | Business AI",
+    tagline: "Inteligência estratégica aplicada ao mercado do chá",
+    longDescription: [
+      "Apoia decisões de modelo, precificação, posicionamento e comunicação com base em conhecimento de mercado.",
+      "Para quem precisa começar a corrigir o rumo do negócio com inteligência aplicada.",
+    ],
+    includes: ["Acesso individual", "Atualizações contínuas", "Suporte"],
+    price: "R$ 75/mês",
+    cta: "Quero a Business AI",
+    secondary: [
+      { name: "Combo Tea Mind IAs — Plano Anual", price: "R$ 998/ano", slug: "ias" },
+      { name: "Tea Mind Sprint Smart", price: "R$ 4.500", slug: "sprint-smart" },
+    ],
+    note: "Para profissionais e empreendedores do chá.",
+    slug: "ia-business",
+  },
 };
 
 // --- Routing ---
