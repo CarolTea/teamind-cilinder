@@ -1296,9 +1296,9 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   const inv = a.inv;
 
   // ──────────────────────────────────────
-  // PROFISSIONAL
+  // PROFISSIONAL + ESTUDANDO (mesma trilha)
   // ──────────────────────────────────────
-  if (rel === "profissional") {
+  if (rel === "profissional" || rel === "estudando") {
     // 1) APROFUNDAR / ESPECIALIZAR
     if (int === "prof_aprofundar") {
       // Investimento alto sempre leva ao Full
@@ -1335,18 +1335,6 @@ export function getProgram(state: DiagnosticState): ProgramResult {
     if (int === "prof_ferramentas") {
       // Sempre direciona para o combo (a S3 só ajuda a contextualizar)
       return programs.ias_combo;
-    }
-  }
-
-  // ──────────────────────────────────────
-  // ESTUDANDO (mantido — será refinado em iteração futura)
-  // ──────────────────────────────────────
-  if (rel === "estudando") {
-    if (int === "estud_profissao") return programs.atuacao;
-    if (int === "estud_produto") return programs.laboratorio;
-    if (int === "estud_negocio") {
-      if (inv === "inv_alto") return programs.arquitetura;
-      return programs.estud_negocio_confusa;
     }
   }
 
