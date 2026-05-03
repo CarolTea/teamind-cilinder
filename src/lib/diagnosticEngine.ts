@@ -1495,14 +1495,15 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   }
 
   // ── INICIANTE ──
-  // inv_medio: já tem orçamento para uma especialização — começo sólido
+  // Não recomendamos especializações para quem não é da área — exigem base profissional.
+  // inv_medio: oferecemos XCP + Livro como base honesta antes de qualquer formação.
   if (inv === "inv_medio") {
     return {
-      title: "Com esse orçamento, você pode começar com profundidade real.",
-      desc: "Antes de uma formação completa, uma especialização te dá base técnica diferenciada e cabe no seu teto de investimento — sem te empurrar para algo fora da sua realidade agora.",
-      cards: [espNeuro, espHarm, espEventos, xcp, livro],
+      title: "Comece pela base — antes de qualquer especialização.",
+      desc: "Você ainda não atua na área. Antes de investir em formações ou especializações profissionais, construa repertório com a base certa: o curso introdutório e o livro de mercado.",
+      cards: [xcp, livro],
       bridge:
-        "Quando o investimento puder ser maior, os programas completos (R$ 4.500) — Atuação com Chá, Laboratório de Marcas ou Sprint Smart — são os próximos passos naturais.",
+        "Quando você já tiver base sólida e quiser investir num programa completo (R$ 4.500), Atuação com Chá, Laboratório de Marcas ou Sprint Smart são os próximos passos naturais.",
     };
   }
 
