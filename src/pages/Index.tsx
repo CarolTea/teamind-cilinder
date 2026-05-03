@@ -35,28 +35,30 @@ const Index = () => {
   };
 
   const handleLeadSubmit = async (name: string, email: string, whatsapp: string) => {
-    try {
-      const recommended = program
-        ? isDualResult(program)
-          ? program.programs.map((p) => p.program).join(" + ")
-          : program.program
-        : entryResult?.cards[0]?.name ?? null;
+    if (name || email || whatsapp) {
+      try {
+        const recommended = program
+          ? isDualResult(program)
+            ? program.programs.map((p) => p.program).join(" + ")
+            : program.program
+          : entryResult?.cards[0]?.name ?? null;
 
-      await supabase.from("diagnostic_leads").insert([
-        {
-          name,
-          email,
-          whatsapp,
-          answers: ({
-            ...diagnosticState?.answers,
-            subAnswers: diagnosticState?.subAnswers,
-          }) as unknown as Json,
-          recommended_profile: diagnosticState?.answers.s1 ?? null,
-          recommended_program: recommended,
-        },
-      ]);
-    } catch (err) {
-      console.error("Failed to save lead:", err);
+        await supabase.from("diagnostic_leads").insert([
+          {
+            name,
+            email,
+            whatsapp,
+            answers: ({
+              ...diagnosticState?.answers,
+              subAnswers: diagnosticState?.subAnswers,
+            }) as unknown as Json,
+            recommended_profile: diagnosticState?.answers.s1 ?? null,
+            recommended_program: recommended,
+          },
+        ]);
+      } catch (err) {
+        console.error("Failed to save lead:", err);
+      }
     }
     setStage("result");
   };
