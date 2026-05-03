@@ -14,13 +14,18 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // SendPulse loader injects the form wherever the <script sp-form-id="..."> tag sits.
+    // Append it inside the container so the form renders right there.
+    const target = containerRef.current;
+    if (!target) return;
     const script = document.createElement("script");
     script.src = SP_LOADER_SRC;
     script.async = true;
     script.setAttribute("sp-form-id", SP_FORM_ID);
-    containerRef.current?.appendChild(script);
+    target.appendChild(script);
     return () => {
-      script.remove();
+      // Clear injected form on unmount
+      target.innerHTML = "";
     };
   }, []);
 
