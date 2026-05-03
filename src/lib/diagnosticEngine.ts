@@ -1342,14 +1342,8 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   // INICIANTE (mantido — será refinado em iteração futura)
   // ──────────────────────────────────────
   if (rel === "iniciante") {
-    if (int === "inic_profissao") {
-      if (inv === "inv_alto") return programs.full;
-      return programs.atuacao;
-    }
-    if (int === "inic_produto") {
-      if (inv === "inv_alto") return programs.full;
-      return programs.laboratorio;
-    }
+    if (int === "inic_profissao") return programs.atuacao;
+    if (int === "inic_produto") return programs.laboratorio;
     if (int === "inic_negocio") {
       if (inv === "inv_alto") return programs.arquitetura;
       return programs.estud_negocio_confusa;
