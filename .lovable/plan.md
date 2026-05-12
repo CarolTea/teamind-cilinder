@@ -1,26 +1,33 @@
-## Objetivo
-Fazer o formulário aparecer usando o código do anexo, em vez do loader genérico que não está renderizando no app.
+## Diagnóstico do problema
 
-## O que vou alterar
-### `src/components/diagnostic/LeadCapture.tsx`
-- Substituir a estratégia atual baseada em `loader.js + sp-form-id`.
-- Inserir a estrutura do formulário do anexo no componente, preservando:
-  - classes `sp-*`
-  - estilos inline do bloco `<style>`
-  - campos `Nome`, `Email` e `Telefone`
-  - botão `ENVIAR`
-  - script `default-handler.js`
-- Montar o embed de forma compatível com React, usando um container dedicado e injeção controlada do HTML/script para evitar que o React descarte o código do SendPulse.
-- Manter o botão `Já preenchi — ver meu diagnóstico` como avanço manual, já que o formulário externo não devolve um callback confiável para o fluxo atual.
-- Manter fallback de abertura em nova aba se o script externo não inicializar.
+Encontrei o bug exato. O fluxo de "Estou estudando ou me formando" foi unificado com o de "Sou profissional" (ambos vão para a tela `s2a` com as opções `prof_aprofundar`, `prof_crescer`, `prof_formacao`, `prof_ferramentas`).
 
-## Ajuste técnico importante
-O anexo mostra que esse formulário não é o mesmo embed simples por `sp-form-id`; ele usa um embed inline próprio, com `default-handler.js` e identificadores/classes específicas (`sp-id="253351"`). Então a correção será migrar para esse formato exato.
+Porém o motor de recomendação (`getProgram` em `src/lib/diagnosticEngine.ts`) só trata essas opções `prof_*` quando `s1 === "profissional"`. Para `s1 === "estudando"`, o código procura intenções antigas `estud_profissao / estud_produto / estud_negocio` que **não aparecem mais** na tela. Resultado: a função cai no `programs.default` no fim do arquivo — que é justamente "Tea Mind Atuação com Chá / Sommelier de Chá / R$ 4.500", a tela errada que você viu.
+
+Foi por isso que, mesmo escolhendo "Quero me aprofundar" → "Eventos com Chá", o resultado veio como Sommelier R$ 4.500.
+
+## Correção
+
+### `src/lib/diagnosticEngine.ts` — função `getProgram`
+
+Unificar `estudando` ao mesmo bloco de `profissional`, já que ambos passam pelas mesmas opções:
+
+- `prof_aprofundar` + `esp_eventos` → `programs.esp_eventos` (Especialização em Eventos com Chá)
+- `prof_aprofundar` + `esp_harm` → `programs.esp_harm`
+- `prof_aprofundar` + `esp_neuro` → `programs.esp_neuro`
+- `prof_crescer` → Sprint Smart ou Arquitetura
+- `prof_formacao` → Atuação / Laboratório / dual
+- `prof_ferramentas` → IAs combo
+- Investimento `inv_alto` continua promovendo para Full / Arquitetura conforme já existe
+
+O bloco antigo `if (rel === "estudando") { ... estud_* }` será removido (é código morto — essas chaves não chegam mais ao motor depois da unificação de telas).
+
+Sem mudanças em outras telas, no fluxo, no formulário ou no `ResultScreen`. Nada de novo: só consertar o roteamento de recomendação.
 
 ## Validação
-- Confirmar no preview que os campos aparecem visualmente dentro do card.
-- Verificar se o script externo carrega sem deixar a área em branco.
-- Confirmar que o layout continua responsivo e que o botão manual de avanço permanece funcionando.
 
-## Observação
-Se o HTML do `.docx` estiver truncado e faltar algum atributo crítico de envio, eu uso a versão mais fiel possível do anexo para renderização visual primeiro; se ainda faltar o endpoint de submissão, aí o próximo passo será pedir o arquivo `.html` puro para restaurar 100% do comportamento de envio.
+Refazer o fluxo: Estudando → Quero me aprofundar → Eventos com Chá → qualquer comprometimento → investimento R$ 300–2.000. Resultado esperado: card "Especialização em Eventos com Chá" com o preço e textos corretos vindos de `programs.esp_eventos`, não mais o card genérico de R$ 4.500.
+
+## Observação técnica
+
+Não vou mexer em preços, textos dos programas ou no que já está cadastrado em `programs`. Os textos errados que você viu eram só o `programs.default` sendo exibido por engano. Assim que o roteamento mandar para o programa correto (`esp_eventos`), os textos certos aparecem automaticamente.

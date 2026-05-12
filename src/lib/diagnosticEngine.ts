@@ -1371,9 +1371,9 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   const inv = a.inv;
 
   // ──────────────────────────────────────
-  // PROFISSIONAL (trilha completa)
+  // PROFISSIONAL e ESTUDANDO (mesma trilha — ambos passam por s2a/prof_*)
   // ──────────────────────────────────────
-  if (rel === "profissional") {
+  if (rel === "profissional" || rel === "estudando") {
     // 1) APROFUNDAR / ESPECIALIZAR
     if (int === "prof_aprofundar") {
       if (inv === "inv_alto") return programs.full;
