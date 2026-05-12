@@ -1,48 +1,24 @@
-## Objetivo
+## Problema
 
-Três ajustes de conteúdo/UI e uma investigação de bug:
+O embed atual usa `<iframe src="https://forms.sendpulse.com/...">`, mas o SendPulse responde com `Content-Security-Policy: frame-ancestors 'self'` — ou seja, o navegador **bloqueia** o carregamento do formulário em qualquer site que não seja o próprio sendpulse.com. Por isso a área aparece em branco.
 
-1. Inverter destaque visual: parcelado em destaque, à vista menor.
-2. Corrigir typo "2x R$ 468,56" → "12x R$ 468,56" em `programs.laboratorio`.
-3. Confirmar dados do Sprint Smart (já estão corretos no código — R$ 2.490, 12x R$ 265,16, link `T104679445G`). Apenas conferir slug e link do programa principal `programs.sprint`.
-4. Corrigir o formulário de inscrição (SendPulse) que não está aparecendo na tela `LeadCapture`.
+A solução é usar o loader oficial (que renderiza o formulário inline na página, sem iframe externo).
 
-## Arquivos a alterar
+## Mudança
 
-### `src/lib/diagnosticEngine.ts`
-- Linha 1077: trocar `"2x R$ 468,56 ou à vista com desconto"` → `"12x R$ 468,56 ou à vista com desconto"` no `programs.laboratorio.installments`.
-- Verificar `programs.sprint`: garantir `price: "R$ 2.490"`, `installments: "12x R$ 265,16 ou à vista com desconto"`, `link: "https://pay.hotmart.com/T104679445G"`. (Já presentes nas linhas 1104–1105 e 1175–1176; reconfirmar a entrada principal `sprint`.)
+### `src/components/diagnostic/LeadCapture.tsx`
 
-### `src/components/diagnostic/ResultScreen.tsx` (linhas 177–188 e bloco do EntryResultView ~linha 350)
-Inverter a hierarquia do bloco de preço:
+Substituir o bloco do iframe por:
 
-- Quando há `installments`, exibir o **parcelado em destaque** (font-display, ~32px) e o `price` **à vista** abaixo, em tamanho menor (font-body, ~14px, muted).
-- Quando NÃO há `installments` (ex.: "Consulte", "R$ 75/mês"), manter o `price` em destaque como hoje.
-- Aplicar o mesmo padrão nos cards do `EntryResultView` (linha ~356) — hoje só mostra `card.price`. Adicionar `card.installments` em destaque quando existir.
+1. Um `<div ref={containerRef}>` vazio onde o SendPulse vai injetar o formulário.
+2. Um `useEffect` que, ao montar:
+   - Cria `<script async src="//web.webformscr.com/apps/fc3/build/loader.js" sp-form-id="d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14">` e o anexa **dentro do container** (o loader procura esse atributo no DOM e renderiza o form ao lado).
+   - Na limpeza, remove o script e esvazia o container (evita duplicação em remounts/StrictMode).
+3. Mantém o botão "Já preenchi — ver meu diagnóstico" como avanço manual (o SendPulse não dispara callback no app).
+4. Mantém o fallback com link para abrir o formulário em nova aba caso o script falhe (timer de ~5s checando se algo foi injetado no container).
 
-Layout proposto (programa principal):
-```text
-12x R$ 468,56            ← font-display 32px (destaque)
-ou R$ 4.400 à vista      ← font-body 14px muted
-```
+Sem mudanças em `Index.tsx`, `diagnosticEngine.ts`, ou no fluxo. Apenas o componente `LeadCapture`.
 
-Para fazer isso de forma limpa, dividir a string `installments` atual ("12x R$ 468,56 ou à vista com desconto") em duas partes — usar apenas o "12x R$ X" e construir a linha "ou R$ Y à vista com desconto" a partir de `price`. Como todos os campos `installments` seguem o mesmo padrão, adiciono um helper `splitInstallments(installments)` que retorna `{ monthly, suffix }` por simples regex `/^(.+?)\s+ou\s+(.+)$/`.
+## Observação
 
-### `src/components/diagnostic/LeadCapture.tsx` — bug do formulário não aparecer
-
-Hoje o componente injeta `<script async src=... sp-form-id=...>` via `innerHTML` e depois substitui por `document.createElement("script")`. Isso é frágil: o loader SendPulse procura o `<script sp-form-id>` apenas na primeira carga; em remounts (StrictMode/dev) ele não re-renderiza, e o fallback de 4s mostra um link.
-
-Plano de correção:
-- Em vez de injetar `<script>` no container, usar a abordagem oficial de **div alvo**: criar `<div data-sp-form-id="…">` e carregar o loader uma única vez via `<script>` no `<head>` (lazy, com cache).
-- Se o SDK SendPulse expõe `SP.forms.render({ id, container })` ou similar, chamar manualmente após o script carregar (e em cada mount).
-- Manter o fallback de 4s e o botão "Já preenchi".
-- Alternativa segura: substituir embed pelo iframe direto `https://forms.sendpulse.com/<FORM_ID>` em altura fixa, que é renderização garantida e não depende do loader.
-
-Vou confirmar com o usuário se aceita o iframe como fallback definitivo (mais robusto) antes de mexer na lógica do loader.
-
-## Fora do escopo
-- Não alterar fluxo de perguntas, persistência no Supabase ou copy de programas.
-- Não mudar cores/tokens — apenas hierarquia tipográfica do bloco de preço.
-
-## Pergunta para o usuário antes de implementar
-Para o formulário de inscrição (SendPulse): posso trocar pelo embed via **iframe direto** (`https://forms.sendpulse.com/<id>`)? É mais robusto que o loader JS atual e resolve o problema de não aparecer. A alternativa é manter o loader e tentar consertar o ciclo de render — mais frágil.
+O loader do SendPulse não notifica o app quando o usuário envia o formulário. Por isso o botão "Já preenchi" continua sendo a forma do usuário avançar para o resultado. A persistência no Supabase via `diagnostic_leads` continua acontecendo (com nome/email/whatsapp vazios, como já está hoje quando o usuário usa esse botão).

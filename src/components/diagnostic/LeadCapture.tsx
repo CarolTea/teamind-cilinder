@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
@@ -8,10 +8,37 @@ interface LeadCaptureProps {
 }
 
 const SP_FORM_ID = "d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14";
-const SP_FORM_URL = `https://forms.sendpulse.com/${SP_FORM_ID}`;
+const SP_LOADER_SRC = "//web.webformscr.com/apps/fc3/build/loader.js";
+const SP_FALLBACK_URL = `https://forms.sendpulse.com/${SP_FORM_ID}`;
 
 export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
-  const [iframeFailed, setIframeFailed] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [showFallback, setShowFallback] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const script = document.createElement("script");
+    script.src = SP_LOADER_SRC;
+    script.async = true;
+    script.setAttribute("sp-form-id", SP_FORM_ID);
+    container.appendChild(script);
+
+    const timer = window.setTimeout(() => {
+      // If loader hasn't injected anything beyond the script tag, show fallback link.
+      if (container.childElementCount <= 1) {
+        setShowFallback(true);
+      }
+    }, 5000);
+
+    return () => {
+      window.clearTimeout(timer);
+      container.innerHTML = "";
+    };
+  }, []);
 
   return (
     <motion.div
@@ -40,30 +67,24 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
           Preencha seus dados abaixo para receber seu diagnóstico completo e personalizado por email.
         </p>
 
-        {!iframeFailed ? (
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
-            <iframe
-              src={SP_FORM_URL}
-              title="Formulário de inscrição"
-              className="h-[560px] w-full"
-              onError={() => setIframeFailed(true)}
-            />
-          </div>
-        ) : (
-          <div className="rounded-lg border border-border bg-card p-6 text-center">
-            <p className="mb-4 font-body text-sm text-muted-foreground">
-              Não foi possível carregar o formulário aqui.
-            </p>
-            <a
-              href={SP_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-body text-accent underline"
-            >
-              Abrir formulário em nova janela
-            </a>
-          </div>
-        )}
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div ref={containerRef} />
+          {showFallback && (
+            <div className="mt-4 text-center">
+              <p className="mb-2 font-body text-sm text-muted-foreground">
+                Formulário demorando para carregar?
+              </p>
+              <a
+                href={SP_FALLBACK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-body text-sm text-accent underline"
+              >
+                Abrir em nova janela
+              </a>
+            </div>
+          )}
+        </div>
 
         <Button
           type="button"
