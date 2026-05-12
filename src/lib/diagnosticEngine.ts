@@ -1402,17 +1402,19 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
 
   const livro: EntryProduct = {
     name: "Livro: Como Criar Sua Empresa de Chá",
-    price: "R$ 47",
-    desc: "O mapa completo do mercado de chá em formato acessível. Ideal para entender o setor antes de qualquer investimento maior.",
+    price: "R$ 44",
+    desc: "O chá é mais do que uma bebida. Ele é história, cultura e tradição. Para quem sabe olhar além da xícara, o chá é também uma oportunidade — um mercado vibrante, cheio de possibilidades para empreender, inovar e prosperar.",
     cta: "Quero o livro",
     slug: "livro",
+    link: "https://pay.hotmart.com/N104679310G?off=yd9feup8",
   };
   const xcp: EntryProduct = {
     name: "A Xícara de Chá Perfeita",
-    price: "R$ 297",
-    desc: "Curso introdutório ao universo do chá. A base que qualquer pessoa precisa antes de empreender ou atuar na área.",
+    price: "R$ 197",
+    desc: "Torne-se um Degustador de Chás, descobrindo como preparar e servir chá com base técnica, precisão e consciência sensorial.",
     cta: "Quero começar",
     slug: "xicara-perfeita",
+    link: "https://pay.hotmart.com/I104532004B?off=8h3bcu33",
   };
 
 
