@@ -1450,7 +1450,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       desc =
         "Uma nova formação profissionalizante exige investimento maior. As IAs te ajudam a ampliar sua atuação atual enquanto você se prepara para o próximo passo.";
       bridge =
-        "Quando estiver pronta para investir na formação completa, Atuação com Chá ou Laboratório de Marcas (R$ 4.500 cada) são os caminhos naturais.";
+        "Quando estiver pronta para investir na formação completa, Atuação com Chá ou Laboratório de Marcas (R$ 4.400 cada) são os caminhos naturais.";
     }
 
     return {
