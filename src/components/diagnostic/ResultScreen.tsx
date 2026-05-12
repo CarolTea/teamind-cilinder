@@ -375,8 +375,23 @@ function EntryResultView({ entry, onRestart }: { entry: EntryResult; onRestart: 
             <div className="absolute left-0 right-0 top-0 h-[2px] bg-accent/40" />
             <h3 className="mb-1.5 font-display text-xl font-normal text-foreground">{card.name}</h3>
             <p className="mb-4 font-body text-[13px] leading-snug text-muted-foreground">{card.desc}</p>
-            <div className="flex items-center justify-between">
-              <span className="font-display text-2xl text-accent">{card.price}</span>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col">
+                {(() => {
+                  const monthly = extractMonthly(card.installments);
+                  if (monthly) {
+                    return (
+                      <>
+                        <span className="font-display text-2xl text-accent">{monthly}</span>
+                        <span className="font-body text-xs text-muted-foreground">
+                          ou {card.price} à vista com desconto
+                        </span>
+                      </>
+                    );
+                  }
+                  return <span className="font-display text-2xl text-accent">{card.price}</span>;
+                })()}
+              </div>
               {card.link ? (
                 <a
                   href={card.link}
