@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
@@ -8,61 +8,10 @@ interface LeadCaptureProps {
 }
 
 const SP_FORM_ID = "d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14";
-const SP_LOADER_SRC = "https://web.webformscr.com/apps/fc3/build/loader.js";
-
-declare global {
-  interface Window {
-    __sp_loader_loaded?: boolean;
-    SP?: { forms?: { render?: () => void } };
-  }
-}
+const SP_FORM_URL = `https://forms.sendpulse.com/${SP_FORM_ID}`;
 
 export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [showFallback, setShowFallback] = useState(false);
-
-  useEffect(() => {
-    const target = containerRef.current;
-    if (!target) return;
-
-    // Insert the SendPulse marker script tag inside the container.
-    // The loader scans for any <script sp-form-id="..."> and renders the form
-    // immediately next to it.
-    target.innerHTML = `<script async src="${SP_LOADER_SRC}" sp-form-id="${SP_FORM_ID}"></script>`;
-
-    // Re-execute the inserted script (innerHTML doesn't run scripts).
-    const oldScript = target.querySelector("script[sp-form-id]");
-    if (oldScript) {
-      const s = document.createElement("script");
-      s.async = true;
-      s.src = SP_LOADER_SRC;
-      s.setAttribute("sp-form-id", SP_FORM_ID);
-      oldScript.replaceWith(s);
-    }
-
-    // If the loader was already injected once, re-trigger render
-    if (window.__sp_loader_loaded && window.SP?.forms?.render) {
-      try {
-        window.SP.forms.render();
-      } catch (e) {
-        console.warn("SP.forms.render failed", e);
-      }
-    } else {
-      window.__sp_loader_loaded = true;
-    }
-
-    // Fallback: if nothing renders in 4s show a manual link
-    const timer = window.setTimeout(() => {
-      if (target && target.querySelectorAll("form, iframe").length === 0) {
-        setShowFallback(true);
-      }
-    }, 4000);
-
-    return () => {
-      window.clearTimeout(timer);
-      if (target) target.innerHTML = "";
-    };
-  }, []);
+  const [iframeFailed, setIframeFailed] = useState(false);
 
   return (
     <motion.div
@@ -91,24 +40,29 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
           Preencha seus dados abaixo para receber seu diagnóstico completo e personalizado por email.
         </p>
 
-        <div
-          ref={containerRef}
-          className="min-h-[260px] rounded-lg border border-border bg-card p-4"
-        />
-
-        {showFallback && (
-          <p className="mt-3 text-center font-body text-xs text-muted-foreground">
-            O formulário demorou para carregar.{" "}
+        {!iframeFailed ? (
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <iframe
+              src={SP_FORM_URL}
+              title="Formulário de inscrição"
+              className="h-[560px] w-full"
+              onError={() => setIframeFailed(true)}
+            />
+          </div>
+        ) : (
+          <div className="rounded-lg border border-border bg-card p-6 text-center">
+            <p className="mb-4 font-body text-sm text-muted-foreground">
+              Não foi possível carregar o formulário aqui.
+            </p>
             <a
-              href={`https://forms.sendpulse.com/${SP_FORM_ID}`}
+              href={SP_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-accent underline"
+              className="font-body text-accent underline"
             >
-              Abrir em nova janela
+              Abrir formulário em nova janela
             </a>
-            .
-          </p>
+          </div>
         )}
 
         <Button
