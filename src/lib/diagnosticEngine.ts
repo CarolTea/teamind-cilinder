@@ -40,6 +40,8 @@ export type ProgramData = {
   includes: string[];
   howItWorks?: string;
   price: string;
+  installments?: string;
+  link?: string;
   cta: string;
   secondary: SecondaryItem[];
   note: string;
@@ -61,6 +63,7 @@ export type EntryProduct = {
   desc: string;
   cta: string;
   slug?: string;
+  link?: string;
 };
 
 export type EntryResult = {
@@ -1041,11 +1044,13 @@ export const programs: Record<string, ProgramData> = {
     forWhom: ATUACAO_FOR_WHOM,
     includes: ATUACAO_INCLUDES,
     howItWorks: ATUACAO_HOW,
-    price: "R$ 4.500",
+    price: "R$ 4.400",
+    installments: "12x R$ 468,56 ou à vista com desconto",
+    link: "https://pay.hotmart.com/N105799398X",
     cta: "Quero me tornar profissional",
     secondary: [
-      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.500", slug: "laboratorio-de-marcas" },
-      { name: "Tea Mind Full Experience", price: "Consulte", slug: "full-experience" },
+      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
+      { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Se você já fez algum curso de chá, a mentoria vai integrar o que você sabe ao que precisa construir.",
     slug: "atuacao-com-cha",
@@ -1064,11 +1069,13 @@ export const programs: Record<string, ProgramData> = {
     forWhom: LAB_FOR_WHOM,
     includes: LAB_INCLUDES,
     howItWorks: LAB_HOW,
-    price: "R$ 4.500",
+    price: "R$ 4.400",
+    installments: "2x R$ 468,56 ou à vista com desconto",
+    link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero criar minha marca",
     secondary: [
-      { name: "Tea Mind Atuação com Chá", price: "R$ 4.500", slug: "atuacao-com-cha" },
-      { name: "Tea Mind Full Experience", price: "Consulte", slug: "full-experience" },
+      { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
+      { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Você sai com marca estruturada, não apenas com conhecimento técnico.",
     slug: "laboratorio-de-marcas",
@@ -1113,7 +1120,7 @@ export const programs: Record<string, ProgramData> = {
     cta: "Quero ser avisada",
     secondary: [
       { name: "Tea Mind Sprint Smart", price: "R$ 4.500", slug: "sprint-smart" },
-      { name: "Tea Mind Full Experience", price: "Consulte", slug: "full-experience" },
+      { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Programa em pré-lançamento. Inscrições por convite e diagnóstico prévio.",
     slug: "arquitetura-comercial",
@@ -1131,11 +1138,13 @@ export const programs: Record<string, ProgramData> = {
     forWhom: FULL_FOR_WHOM,
     includes: FULL_INCLUDES,
     howItWorks: FULL_HOW,
-    price: "Consulte",
+    price: "R$ 9.080",
+    installments: "12x R$ 966,93 ou à vista com desconto",
+    link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero o Full Experience",
     secondary: [
-      { name: "Tea Mind Atuação com Chá", price: "R$ 4.500", slug: "atuacao-com-cha" },
-      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.500", slug: "laboratorio-de-marcas" },
+      { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
+      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
     ],
     note: "Para quem busca o caminho mais completo, com 36 meses de acesso e 6 encontros de arquitetura estratégica.",
     slug: "full-experience",
@@ -1441,7 +1450,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       desc =
         "Uma nova formação profissionalizante exige investimento maior. As IAs te ajudam a ampliar sua atuação atual enquanto você se prepara para o próximo passo.";
       bridge =
-        "Quando estiver pronta para investir na formação completa, Atuação com Chá ou Laboratório de Marcas (R$ 4.500 cada) são os caminhos naturais.";
+        "Quando estiver pronta para investir na formação completa, Atuação com Chá ou Laboratório de Marcas (R$ 4.400 cada) são os caminhos naturais.";
     }
 
     return {
@@ -1455,9 +1464,9 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   // INICIANTE — apenas Livro/XCP, com bridge contextual ao programa permitido
   const proxPrograma =
     int === "inic_profissao"
-      ? "Atuar com Chá (R$ 4.500)"
+      ? "Atuar com Chá (R$ 4.400)"
       : int === "inic_produto"
-      ? "Marca de Chá (R$ 4.500)"
+      ? "Marca de Chá (R$ 4.400)"
       : "Sprint Smart (R$ 4.500)";
 
   return {
