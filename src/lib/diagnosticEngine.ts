@@ -60,6 +60,7 @@ export function isDualResult(r: ProgramResult): r is DualResult {
 export type EntryProduct = {
   name: string;
   price: string;
+  installments?: string;
   desc: string;
   cta: string;
   slug?: string;
