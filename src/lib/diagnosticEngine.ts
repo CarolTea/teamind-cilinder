@@ -63,6 +63,7 @@ export type EntryProduct = {
   desc: string;
   cta: string;
   slug?: string;
+  link?: string;
 };
 
 export type EntryResult = {
