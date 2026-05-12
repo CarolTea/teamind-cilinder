@@ -176,34 +176,58 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
 
           {/* Price + CTAs */}
           <div className="mt-2">
-            <div className="mb-4 font-display text-[32px] font-normal text-foreground">
+            <div className="mb-1 font-display text-[32px] font-normal text-foreground">
               {program.price}
               {program.price !== "Consulte" && (
                 <span className="ml-2 font-body text-base font-light text-muted-foreground">à vista</span>
               )}
             </div>
-            {parsePriceValue(program.price) >= 4499 || program.price === "Consulte" ? (
-              <div className="flex flex-wrap gap-3 max-[480px]:flex-col">
-                <button className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
+            {program.installments && (
+              <div className="mb-4 font-body text-sm text-muted-foreground">{program.installments}</div>
+            )}
+            {!program.installments && <div className="mb-4" />}
+            {(() => {
+              const showWhatsapp = parsePriceValue(program.price) >= 4000 || program.price === "Consulte";
+              const ctaClass = "inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent";
+              const CtaEl = program.link ? (
+                <a href={program.link} target="_blank" rel="noopener noreferrer" className={ctaClass}>
+                  {program.cta}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              ) : (
+                <button className={ctaClass}>
                   {program.cta}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
-                <a
-                  href="https://wa.me/5521981126981"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#25D366] px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-white transition-all hover:-translate-y-px hover:bg-[#1ebe5d]"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  Falar com a equipe
+              );
+              if (showWhatsapp) {
+                return (
+                  <div className="flex flex-wrap gap-3 max-[480px]:flex-col">
+                    {CtaEl}
+                    <a
+                      href="https://wa.me/5521981126981"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#25D366] px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-white transition-all hover:-translate-y-px hover:bg-[#1ebe5d]"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      Falar com a equipe
+                    </a>
+                  </div>
+                );
+              }
+              return program.link ? (
+                <a href={program.link} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
+                  {program.cta}
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
-              </div>
-            ) : (
-              <button className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
-                {program.cta}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            )}
+              ) : (
+                <button className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
+                  {program.cta}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              );
+            })()}
           </div>
         </motion.div>
 
