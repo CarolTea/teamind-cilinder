@@ -1172,7 +1172,9 @@ export const programs: Record<string, ProgramData> = {
     forWhom: SPRINT_FOR_WHOM,
     includes: SPRINT_INCLUDES,
     howItWorks: SPRINT_HOW,
-    price: "R$ 4.500",
+    price: "R$ 2.490",
+    installments: "12x R$ 265,16 ou à vista com desconto",
+    link: "https://pay.hotmart.com/T104679445G",
     cta: "Quero clareza agora",
     secondary: [
       { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
