@@ -1074,7 +1074,7 @@ export const programs: Record<string, ProgramData> = {
     includes: LAB_INCLUDES,
     howItWorks: LAB_HOW,
     price: "R$ 4.400",
-    installments: "2x R$ 468,56 ou à vista com desconto",
+    installments: "12x R$ 468,56 ou à vista com desconto",
     link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero criar minha marca",
     secondary: [
