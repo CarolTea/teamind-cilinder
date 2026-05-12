@@ -1542,7 +1542,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   return {
     title: "Todo grande projeto começa com um primeiro passo honesto.",
     desc: "Antes de entrar no mercado de chá, entender como ele funciona é o investimento mais inteligente — e acessível — que você pode fazer hoje.",
-    cards: inv === "inv_micro" ? [livro] : [xcp, livro],
+    cards: inv === "inv_micro" ? [livro] : includeIcedTea ? [icedTea, xcp, livro] : [xcp, livro],
     bridge: `Quando estiver pronta para o próximo nível, ${proxPrograma} é o caminho natural para transformar essa base em atuação real.`,
   };
 }
