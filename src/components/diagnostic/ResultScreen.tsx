@@ -13,6 +13,13 @@ function parsePriceValue(price: string): number {
   return parseInt(cleaned, 10) || 0;
 }
 
+// Extract just the "12x R$ X,YY" portion from "12x R$ X,YY ou à vista com desconto"
+function extractMonthly(installments?: string): string | null {
+  if (!installments) return null;
+  const m = installments.match(/^(.+?)\s+ou\s+/i);
+  return m ? m[1].trim() : installments;
+}
+
 interface ResultScreenProps {
   program?: ProgramResult;
   entryResult?: EntryResult;
@@ -176,16 +183,32 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
 
           {/* Price + CTAs */}
           <div className="mt-2">
-            <div className="mb-1 font-display text-[32px] font-normal text-foreground">
-              {program.price}
-              {program.price !== "Consulte" && (
-                <span className="ml-2 font-body text-base font-light text-muted-foreground">à vista</span>
-              )}
-            </div>
-            {program.installments && (
-              <div className="mb-4 font-body text-sm text-muted-foreground">{program.installments}</div>
-            )}
-            {!program.installments && <div className="mb-4" />}
+            {(() => {
+              const monthly = extractMonthly(program.installments);
+              if (monthly) {
+                return (
+                  <>
+                    <div className="mb-1 font-display text-[32px] font-normal text-foreground">
+                      {monthly}
+                    </div>
+                    <div className="mb-4 font-body text-sm text-muted-foreground">
+                      ou {program.price} à vista com desconto
+                    </div>
+                  </>
+                );
+              }
+              return (
+                <>
+                  <div className="mb-1 font-display text-[32px] font-normal text-foreground">
+                    {program.price}
+                    {program.price !== "Consulte" && (
+                      <span className="ml-2 font-body text-base font-light text-muted-foreground">à vista</span>
+                    )}
+                  </div>
+                  <div className="mb-4" />
+                </>
+              );
+            })()}
             {(() => {
               const showWhatsapp = parsePriceValue(program.price) >= 4000 || program.price === "Consulte";
               const ctaClass = "inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent";
@@ -352,8 +375,23 @@ function EntryResultView({ entry, onRestart }: { entry: EntryResult; onRestart: 
             <div className="absolute left-0 right-0 top-0 h-[2px] bg-accent/40" />
             <h3 className="mb-1.5 font-display text-xl font-normal text-foreground">{card.name}</h3>
             <p className="mb-4 font-body text-[13px] leading-snug text-muted-foreground">{card.desc}</p>
-            <div className="flex items-center justify-between">
-              <span className="font-display text-2xl text-accent">{card.price}</span>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col">
+                {(() => {
+                  const monthly = extractMonthly(card.installments);
+                  if (monthly) {
+                    return (
+                      <>
+                        <span className="font-display text-2xl text-accent">{monthly}</span>
+                        <span className="font-body text-xs text-muted-foreground">
+                          ou {card.price} à vista com desconto
+                        </span>
+                      </>
+                    );
+                  }
+                  return <span className="font-display text-2xl text-accent">{card.price}</span>;
+                })()}
+              </div>
               {card.link ? (
                 <a
                   href={card.link}

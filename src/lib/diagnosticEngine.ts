@@ -60,6 +60,7 @@ export function isDualResult(r: ProgramResult): r is DualResult {
 export type EntryProduct = {
   name: string;
   price: string;
+  installments?: string;
   desc: string;
   cta: string;
   slug?: string;
@@ -1074,7 +1075,7 @@ export const programs: Record<string, ProgramData> = {
     includes: LAB_INCLUDES,
     howItWorks: LAB_HOW,
     price: "R$ 4.400",
-    installments: "2x R$ 468,56 ou à vista com desconto",
+    installments: "12x R$ 468,56 ou à vista com desconto",
     link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero criar minha marca",
     secondary: [
@@ -1455,6 +1456,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   const livro: EntryProduct = {
     name: "Livro: Como Criar Sua Empresa de Chá",
     price: "R$ 44",
+    installments: "6x R$ 8,39 ou à vista com desconto",
     desc: "O chá é mais do que uma bebida. Ele é história, cultura e tradição. Para quem sabe olhar além da xícara, o chá é também uma oportunidade — um mercado vibrante, cheio de possibilidades para empreender, inovar e prosperar.",
     cta: "Quero o livro",
     slug: "livro",
@@ -1463,6 +1465,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   const xcp: EntryProduct = {
     name: "A Xícara de Chá Perfeita",
     price: "R$ 197",
+    installments: "12x R$ 20,98 ou à vista com desconto",
     desc: "Torne-se um Degustador de Chás, descobrindo como preparar e servir chá com base técnica, precisão e consciência sensorial.",
     cta: "Quero começar",
     slug: "xicara-perfeita",
@@ -1471,6 +1474,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   const icedTea: EntryProduct = {
     name: "Iced Tea Academy",
     price: "R$ 287",
+    installments: "12x R$ 30,56 ou à vista com desconto",
     desc: "Imersão prática e estratégica em chás gelados — engenharia de cardápios, técnicas avançadas e estratégia comercial para transformar iced tea em produto de mercado.",
     cta: "Quero o Iced Tea Academy",
     slug: "iced-tea-academy",
