@@ -13,6 +13,13 @@ function parsePriceValue(price: string): number {
   return parseInt(cleaned, 10) || 0;
 }
 
+// Extract just the "12x R$ X,YY" portion from "12x R$ X,YY ou à vista com desconto"
+function extractMonthly(installments?: string): string | null {
+  if (!installments) return null;
+  const m = installments.match(/^(.+?)\s+ou\s+/i);
+  return m ? m[1].trim() : installments;
+}
+
 interface ResultScreenProps {
   program?: ProgramResult;
   entryResult?: EntryResult;
