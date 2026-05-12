@@ -1106,6 +1106,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Tea Mind Arquitetura Comercial", price: "Consulte", slug: "arquitetura-comercial" },
       { name: "Tea Mind | Business AI", price: "R$ 75/mês", slug: "ia-business" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Para quem já tem um negócio de chá rodando — mesmo que travado.",
     slug: "sprint-smart",
