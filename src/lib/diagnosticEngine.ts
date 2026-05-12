@@ -1173,8 +1173,9 @@ export const programs: Record<string, ProgramData> = {
     price: "R$ 4.500",
     cta: "Quero clareza agora",
     secondary: [
-      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47", slug: "livro" },
-      { name: "A Xícara de Chá Perfeita", price: "R$ 297", slug: "xicara-perfeita" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
+      { name: "A Xícara de Chá Perfeita", price: "R$ 197", slug: "xicara-perfeita" },
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 44", slug: "livro" },
     ],
     note: "Você não está atrasada. Está exatamente no momento certo para esse programa.",
     slug: "sprint-smart",
