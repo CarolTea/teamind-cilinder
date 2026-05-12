@@ -1138,7 +1138,9 @@ export const programs: Record<string, ProgramData> = {
     forWhom: FULL_FOR_WHOM,
     includes: FULL_INCLUDES,
     howItWorks: FULL_HOW,
-    price: "Consulte",
+    price: "R$ 9.080",
+    installments: "12x R$ 966,93 ou à vista com desconto",
+    link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero o Full Experience",
     secondary: [
       { name: "Tea Mind Atuação com Chá", price: "R$ 4.500", slug: "atuacao-com-cha" },
