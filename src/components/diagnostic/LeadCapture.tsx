@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
@@ -7,38 +7,16 @@ interface LeadCaptureProps {
   isLoading?: boolean;
 }
 
-const SP_FORM_ID = "d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14";
-const SP_LOADER_SRC = "//web.webformscr.com/apps/fc3/build/loader.js";
-const SP_FALLBACK_URL = `https://forms.sendpulse.com/${SP_FORM_ID}`;
-
 export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [showFallback, setShowFallback] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    const script = document.createElement("script");
-    script.src = SP_LOADER_SRC;
-    script.async = true;
-    script.setAttribute("sp-form-id", SP_FORM_ID);
-    container.appendChild(script);
-
-    const timer = window.setTimeout(() => {
-      // If loader hasn't injected anything beyond the script tag, show fallback link.
-      if (container.childElementCount <= 1) {
-        setShowFallback(true);
-      }
-    }, 5000);
-
-    return () => {
-      window.clearTimeout(timer);
-      container.innerHTML = "";
-    };
-  }, []);
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+    onSubmit(name.trim(), email.trim(), phone.trim());
+  };
 
   return (
     <motion.div
@@ -64,38 +42,63 @@ export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
         </h2>
 
         <p className="mb-8 text-center font-body text-base text-muted-foreground">
-          Preencha seus dados abaixo para receber seu diagnóstico completo e personalizado por email.
+          Preencha os dados abaixo para visualizar seu resultado.
         </p>
 
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div ref={containerRef} />
-          {showFallback && (
-            <div className="mt-4 text-center">
-              <p className="mb-2 font-body text-sm text-muted-foreground">
-                Formulário demorando para carregar?
-              </p>
-              <a
-                href={SP_FALLBACK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-body text-sm text-accent underline"
-              >
-                Abrir em nova janela
-              </a>
-            </div>
-          )}
-        </div>
-
-        <Button
-          type="button"
-          onClick={() => onSubmit("", "", "")}
-          disabled={isLoading}
-          size="lg"
-          variant="outline"
-          className="mt-6 w-full rounded-xl py-6 font-body text-base font-medium"
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-lg border border-border bg-card p-6 space-y-4"
         >
-          {isLoading ? "Processando..." : "Já preenchi — ver meu diagnóstico"}
-        </Button>
+          <div>
+            <label className="mb-1 block font-body text-sm font-semibold text-foreground">
+              Nome <span className="text-destructive">*</span>
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Seu nome"
+              required
+              className="w-full rounded-md border border-input bg-background px-3 py-2 font-body text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block font-body text-sm font-semibold text-foreground">
+              Email <span className="text-destructive">*</span>
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nomedeusuario@gmail.com"
+              required
+              className="w-full rounded-md border border-input bg-background px-3 py-2 font-body text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block font-body text-sm font-semibold text-foreground">
+              Telefone
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="(11) 91234-5678"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 font-body text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={isLoading}
+            size="lg"
+            className="w-full rounded-xl py-6 font-body text-base font-semibold"
+          >
+            {isLoading ? "Processando..." : "ENVIAR"}
+          </Button>
+        </form>
 
         <p className="mt-6 text-center font-body text-xs text-muted-foreground">
           Seus dados são tratados com total privacidade.
