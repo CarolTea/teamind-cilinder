@@ -1054,6 +1054,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
       { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Se você já fez algum curso de chá, a mentoria vai integrar o que você sabe ao que precisa construir.",
     slug: "atuacao-com-cha",
