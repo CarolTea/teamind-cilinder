@@ -40,6 +40,8 @@ export type ProgramData = {
   includes: string[];
   howItWorks?: string;
   price: string;
+  installments?: string;
+  link?: string;
   cta: string;
   secondary: SecondaryItem[];
   note: string;
