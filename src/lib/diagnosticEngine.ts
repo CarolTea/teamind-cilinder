@@ -1069,7 +1069,9 @@ export const programs: Record<string, ProgramData> = {
     forWhom: LAB_FOR_WHOM,
     includes: LAB_INCLUDES,
     howItWorks: LAB_HOW,
-    price: "R$ 4.500",
+    price: "R$ 4.400",
+    installments: "2x R$ 468,56 ou à vista com desconto",
+    link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero criar minha marca",
     secondary: [
       { name: "Tea Mind Atuação com Chá", price: "R$ 4.500", slug: "atuacao-com-cha" },
