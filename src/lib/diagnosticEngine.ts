@@ -1192,18 +1192,20 @@ export const programs: Record<string, ProgramData> = {
   livro: {
     badge: "Produto de entrada",
     title: "Como Criar Sua Empresa de Chá.",
-    desc: "O mapa completo do mercado de chá em formato acessível. Ideal para entender o setor antes de qualquer investimento maior.",
+    desc: "O chá é mais do que uma bebida. Ele é história, cultura e tradição. Para quem sabe olhar além da xícara, o chá é também uma oportunidade — um mercado vibrante, cheio de possibilidades para empreender, inovar e prosperar.",
     program: "Livro: Como Criar Sua Empresa de Chá",
     tagline: "Leitura essencial para quem quer empreender no universo do chá",
     longDescription: [
-      "Um guia prático e estratégico que organiza tudo o que você precisa entender antes de investir tempo e dinheiro num negócio de chá.",
-      "Escrito para iniciantes que querem clareza real sobre o mercado, modelos de negócio e caminhos possíveis.",
+      "Este livro foi criado para ajudar você a transformar sua paixão pelo chá em um negócio de sucesso. Aqui, você encontrará o conhecimento e as ferramentas para começar sua empresa com segurança, estratégia e muita inspiração.",
+      "Seja você uma pessoa que busca uma nova profissão, uma segunda fonte de renda ou para quem busca um trabalho com mais propósito.",
     ],
     includes: ["Versão digital", "Acesso imediato"],
-    price: "R$ 47",
+    price: "R$ 44",
+    installments: "6x R$ 8,39 ou à vista com desconto",
+    link: "https://pay.hotmart.com/N104679310G?off=yd9feup8",
     cta: "Quero o livro",
     secondary: [
-      { name: "A Xícara de Chá Perfeita", price: "R$ 297", slug: "xicara-perfeita" },
+      { name: "A Xícara de Chá Perfeita", price: "R$ 197", slug: "xicara-perfeita" },
     ],
     note: "Primeiro passo recomendado para iniciantes.",
     slug: "livro",
@@ -1211,18 +1213,26 @@ export const programs: Record<string, ProgramData> = {
   xicara_perfeita: {
     badge: "Curso introdutório",
     title: "A Xícara de Chá Perfeita.",
-    desc: "Curso introdutório ao universo do chá. A base que qualquer pessoa precisa antes de empreender ou atuar na área.",
+    desc: "Torne-se um Degustador de Chás, descobrindo como preparar e servir chá com base técnica, precisão e consciência sensorial.",
     program: "A Xícara de Chá Perfeita",
     tagline: "A base sensorial e técnica para começar com o pé direito",
     longDescription: [
-      "O ponto de partida para quem quer construir repertório sensorial e técnico antes de partir para uma formação profissionalizante.",
-      "Conteúdo estruturado em vídeo-aulas, com material de apoio e degustações guiadas.",
+      "Este treinamento desenvolve fundamentos essenciais sobre seleção de folhas, parâmetros de preparo e construção de experiência. Você aprende a estruturar a extração correta de diferentes categorias de chá, entender variáveis como temperatura, tempo e proporção, além de aplicar critérios objetivos de qualidade na xícara.",
+      "Ao longo do treinamento, você irá compreender os principais tipos de chá e seus processos produtivos; aplicar parâmetros técnicos de infusão para cada categoria; identificar variações sensoriais a partir de ajustes de preparo; estruturar degustações com método; corrigir erros comuns de extração; e organizar preparo com consistência.",
+      "Você terá acesso a aulas organizadas por módulos, material de apoio complementar e orientação prática para desenvolver autonomia no preparo. O conteúdo foi estruturado para que iniciantes construam base sólida. Ao final, você terá domínio dos critérios que diferenciam um preparo casual de uma xícara tecnicamente equilibrada.",
+      "Este treinamento é indicado para quem deseja aprofundar o conhecimento sobre chá ou elevar o padrão do preparo pessoal com método e consistência.",
     ],
-    includes: ["Vídeo-aulas", "Material de apoio", "Acesso por 12 meses"],
-    price: "R$ 297",
+    includes: [
+      "Aulas organizadas por módulos",
+      "Material de apoio complementar",
+      "Orientação prática para autonomia no preparo",
+    ],
+    price: "R$ 197",
+    installments: "12x R$ 20,98 ou à vista com desconto",
+    link: "https://pay.hotmart.com/I104532004B?off=8h3bcu33",
     cta: "Quero começar",
     secondary: [
-      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47", slug: "livro" },
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 44", slug: "livro" },
     ],
     note: "Ideal antes de qualquer formação avançada.",
     slug: "xicara-perfeita",
@@ -1392,17 +1402,19 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
 
   const livro: EntryProduct = {
     name: "Livro: Como Criar Sua Empresa de Chá",
-    price: "R$ 47",
-    desc: "O mapa completo do mercado de chá em formato acessível. Ideal para entender o setor antes de qualquer investimento maior.",
+    price: "R$ 44",
+    desc: "O chá é mais do que uma bebida. Ele é história, cultura e tradição. Para quem sabe olhar além da xícara, o chá é também uma oportunidade — um mercado vibrante, cheio de possibilidades para empreender, inovar e prosperar.",
     cta: "Quero o livro",
     slug: "livro",
+    link: "https://pay.hotmart.com/N104679310G?off=yd9feup8",
   };
   const xcp: EntryProduct = {
     name: "A Xícara de Chá Perfeita",
-    price: "R$ 297",
-    desc: "Curso introdutório ao universo do chá. A base que qualquer pessoa precisa antes de empreender ou atuar na área.",
+    price: "R$ 197",
+    desc: "Torne-se um Degustador de Chás, descobrindo como preparar e servir chá com base técnica, precisão e consciência sensorial.",
     cta: "Quero começar",
     slug: "xicara-perfeita",
+    link: "https://pay.hotmart.com/I104532004B?off=8h3bcu33",
   };
 
 
