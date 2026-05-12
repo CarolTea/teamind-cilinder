@@ -1526,7 +1526,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     return {
       title,
       desc,
-      cards: [sensoryAI, blenderAI, businessAI],
+      cards: includeIcedTea ? [sensoryAI, blenderAI, businessAI, icedTea] : [sensoryAI, blenderAI, businessAI],
       bridge,
     };
   }
