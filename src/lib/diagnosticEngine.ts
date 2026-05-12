@@ -1049,8 +1049,8 @@ export const programs: Record<string, ProgramData> = {
     link: "https://pay.hotmart.com/N105799398X",
     cta: "Quero me tornar profissional",
     secondary: [
-      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.500", slug: "laboratorio-de-marcas" },
-      { name: "Tea Mind Full Experience", price: "Consulte", slug: "full-experience" },
+      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
+      { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Se você já fez algum curso de chá, a mentoria vai integrar o que você sabe ao que precisa construir.",
     slug: "atuacao-com-cha",
@@ -1074,8 +1074,8 @@ export const programs: Record<string, ProgramData> = {
     link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero criar minha marca",
     secondary: [
-      { name: "Tea Mind Atuação com Chá", price: "R$ 4.500", slug: "atuacao-com-cha" },
-      { name: "Tea Mind Full Experience", price: "Consulte", slug: "full-experience" },
+      { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
+      { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Você sai com marca estruturada, não apenas com conhecimento técnico.",
     slug: "laboratorio-de-marcas",
@@ -1120,7 +1120,7 @@ export const programs: Record<string, ProgramData> = {
     cta: "Quero ser avisada",
     secondary: [
       { name: "Tea Mind Sprint Smart", price: "R$ 4.500", slug: "sprint-smart" },
-      { name: "Tea Mind Full Experience", price: "Consulte", slug: "full-experience" },
+      { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Programa em pré-lançamento. Inscrições por convite e diagnóstico prévio.",
     slug: "arquitetura-comercial",
@@ -1143,8 +1143,8 @@ export const programs: Record<string, ProgramData> = {
     link: "https://pay.hotmart.com/N105798350Q",
     cta: "Quero o Full Experience",
     secondary: [
-      { name: "Tea Mind Atuação com Chá", price: "R$ 4.500", slug: "atuacao-com-cha" },
-      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.500", slug: "laboratorio-de-marcas" },
+      { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
+      { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
     ],
     note: "Para quem busca o caminho mais completo, com 36 meses de acesso e 6 encontros de arquitetura estratégica.",
     slug: "full-experience",
