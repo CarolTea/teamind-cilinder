@@ -1407,26 +1407,7 @@ export function getProgram(state: DiagnosticState): ProgramResult {
     }
   }
 
-  // ──────────────────────────────────────
-  // ESTUDANDO — nunca recebe Atuar/Marca/Full nem XCP.
-  // Caminhos: Especializações, IAs, Sprint, Arquitetura.
-  // ──────────────────────────────────────
-  if (rel === "estudando") {
-    if (int === "estud_profissao") {
-      if (inv === "inv_alto") return programs.arquitetura;
-      // Especialização em Eventos (R$ 1.530) cabe em inv_medio
-      return programs.esp_eventos;
-    }
-    if (int === "estud_produto") {
-      if (inv === "inv_alto") return programs.arquitetura;
-      // Neurogastronomia (R$ 1.997) — base técnica para criar produto
-      return programs.esp_neuro;
-    }
-    if (int === "estud_negocio") {
-      if (inv === "inv_alto") return programs.arquitetura;
-      return programs.estud_negocio_confusa; // Sprint Smart
-    }
-  }
+  // (Bloco antigo de "estudando" com chaves estud_* removido — agora unificado acima.)
 
   // ──────────────────────────────────────
   // INICIANTE — apenas Livro, XCP, Atuar, Marca, Full, Sprint.
