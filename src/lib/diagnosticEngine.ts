@@ -1127,7 +1127,7 @@ export const programs: Record<string, ProgramData> = {
     price: "Consulte",
     cta: "Quero ser avisada",
     secondary: [
-      { name: "Tea Mind Sprint Smart", price: "R$ 4.500", slug: "sprint-smart" },
+      { name: "Tea Mind Sprint Smart", price: "R$ 2.490", slug: "sprint-smart" },
       { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
     ],
     note: "Programa em pré-lançamento. Inscrições por convite e diagnóstico prévio.",
@@ -1346,7 +1346,7 @@ export const programs: Record<string, ProgramData> = {
     cta: "Quero a Business AI",
     secondary: [
       { name: "Combo Tea Mind IAs — Plano Anual", price: "R$ 998/ano", slug: "ias" },
-      { name: "Tea Mind Sprint Smart", price: "R$ 4.500", slug: "sprint-smart" },
+      { name: "Tea Mind Sprint Smart", price: "R$ 2.490", slug: "sprint-smart" },
     ],
     note: "Para profissionais e empreendedores do chá.",
     slug: "ia-business",
@@ -1515,7 +1515,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       desc =
         "Reorganizar um negócio exige investimento maior, mas a Business AI já te dá inteligência estratégica para começar a corrigir o rumo agora.";
       bridge =
-        "Quando estiver pronta para o programa completo, o Sprint Smart (R$ 4.500) é o próximo passo natural para reorganizar tudo com método.";
+        "Quando estiver pronta para o programa completo, o Sprint Smart (R$ 2.490) é o próximo passo natural para reorganizar tudo com método.";
       return { title, desc, cards: includeIcedTea ? [businessAI, sensoryAI, blenderAI, icedTea] : [businessAI, sensoryAI, blenderAI], bridge };
     }
 
@@ -1541,7 +1541,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
       ? "Atuar com Chá (R$ 4.400)"
       : int === "inic_produto"
       ? "Marca de Chá (R$ 4.400)"
-      : "Sprint Smart (R$ 4.500)";
+      : "Sprint Smart (R$ 2.490)";
 
   return {
     title: "Todo grande projeto começa com um primeiro passo honesto.",
