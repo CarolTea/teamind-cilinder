@@ -1464,7 +1464,17 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     slug: "xicara-perfeita",
     link: "https://pay.hotmart.com/I104532004B?off=8h3bcu33",
   };
+  const icedTea: EntryProduct = {
+    name: "Iced Tea Academy",
+    price: "R$ 287",
+    desc: "Imersão prática e estratégica em chás gelados — engenharia de cardápios, técnicas avançadas e estratégia comercial para transformar iced tea em produto de mercado.",
+    cta: "Quero o Iced Tea Academy",
+    slug: "iced-tea-academy",
+    link: "https://pay.hotmart.com/T104512387W",
+  };
 
+  // Iced Tea (R$ 287) cabe em inv_entrada e acima — adicionado como opção em entry results
+  const includeIcedTea = inv === "inv_entrada";
 
   if (rel === "profissional" || rel === "estudando") {
     const sensoryAI: EntryProduct = {
