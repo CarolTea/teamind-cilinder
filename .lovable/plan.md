@@ -1,24 +1,26 @@
-## Problema
+## Objetivo
+Fazer o formulário aparecer usando o código do anexo, em vez do loader genérico que não está renderizando no app.
 
-O embed atual usa `<iframe src="https://forms.sendpulse.com/...">`, mas o SendPulse responde com `Content-Security-Policy: frame-ancestors 'self'` — ou seja, o navegador **bloqueia** o carregamento do formulário em qualquer site que não seja o próprio sendpulse.com. Por isso a área aparece em branco.
-
-A solução é usar o loader oficial (que renderiza o formulário inline na página, sem iframe externo).
-
-## Mudança
-
+## O que vou alterar
 ### `src/components/diagnostic/LeadCapture.tsx`
+- Substituir a estratégia atual baseada em `loader.js + sp-form-id`.
+- Inserir a estrutura do formulário do anexo no componente, preservando:
+  - classes `sp-*`
+  - estilos inline do bloco `<style>`
+  - campos `Nome`, `Email` e `Telefone`
+  - botão `ENVIAR`
+  - script `default-handler.js`
+- Montar o embed de forma compatível com React, usando um container dedicado e injeção controlada do HTML/script para evitar que o React descarte o código do SendPulse.
+- Manter o botão `Já preenchi — ver meu diagnóstico` como avanço manual, já que o formulário externo não devolve um callback confiável para o fluxo atual.
+- Manter fallback de abertura em nova aba se o script externo não inicializar.
 
-Substituir o bloco do iframe por:
+## Ajuste técnico importante
+O anexo mostra que esse formulário não é o mesmo embed simples por `sp-form-id`; ele usa um embed inline próprio, com `default-handler.js` e identificadores/classes específicas (`sp-id="253351"`). Então a correção será migrar para esse formato exato.
 
-1. Um `<div ref={containerRef}>` vazio onde o SendPulse vai injetar o formulário.
-2. Um `useEffect` que, ao montar:
-   - Cria `<script async src="//web.webformscr.com/apps/fc3/build/loader.js" sp-form-id="d1846bb1bc7c9cdf9912aafef53c8b526b701e26ab424ca0b4da26f05d529f14">` e o anexa **dentro do container** (o loader procura esse atributo no DOM e renderiza o form ao lado).
-   - Na limpeza, remove o script e esvazia o container (evita duplicação em remounts/StrictMode).
-3. Mantém o botão "Já preenchi — ver meu diagnóstico" como avanço manual (o SendPulse não dispara callback no app).
-4. Mantém o fallback com link para abrir o formulário em nova aba caso o script falhe (timer de ~5s checando se algo foi injetado no container).
-
-Sem mudanças em `Index.tsx`, `diagnosticEngine.ts`, ou no fluxo. Apenas o componente `LeadCapture`.
+## Validação
+- Confirmar no preview que os campos aparecem visualmente dentro do card.
+- Verificar se o script externo carrega sem deixar a área em branco.
+- Confirmar que o layout continua responsivo e que o botão manual de avanço permanece funcionando.
 
 ## Observação
-
-O loader do SendPulse não notifica o app quando o usuário envia o formulário. Por isso o botão "Já preenchi" continua sendo a forma do usuário avançar para o resultado. A persistência no Supabase via `diagnostic_leads` continua acontecendo (com nome/email/whatsapp vazios, como já está hoje quando o usuário usa esse botão).
+Se o HTML do `.docx` estiver truncado e faltar algum atributo crítico de envio, eu uso a versão mais fiel possível do anexo para renderização visual primeiro; se ainda faltar o endpoint de submissão, aí o próximo passo será pedir o arquivo `.html` puro para restaurar 100% do comportamento de envio.
