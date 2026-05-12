@@ -951,6 +951,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Especialização em Harmonização com Chás", price: "R$ 1.530", slug: "especializacao-harmonizacao" },
       { name: "Especialização em Neurogastronomia", price: "R$ 1.997", slug: "especializacao-neurogastronomia" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Disponível para profissionais certificados.",
     slug: "especializacao-eventos",
@@ -975,6 +976,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Especialização em Eventos com Chá", price: "R$ 1.530", slug: "especializacao-eventos" },
       { name: "Especialização em Neurogastronomia", price: "R$ 1.997", slug: "especializacao-neurogastronomia" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Disponível para profissionais certificados.",
     slug: "especializacao-harmonizacao",
@@ -1000,6 +1002,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Especialização em Eventos com Chá", price: "R$ 1.530", slug: "especializacao-eventos" },
       { name: "Especialização em Harmonização com Chás", price: "R$ 1.530", slug: "especializacao-harmonizacao" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Exclusivo para profissionais certificados do universo do chá.",
     slug: "especializacao-neurogastronomia",
@@ -1051,6 +1054,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
       { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Se você já fez algum curso de chá, a mentoria vai integrar o que você sabe ao que precisa construir.",
     slug: "atuacao-com-cha",
@@ -1076,6 +1080,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
       { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Você sai com marca estruturada, não apenas com conhecimento técnico.",
     slug: "laboratorio-de-marcas",
@@ -1101,6 +1106,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Tea Mind Arquitetura Comercial", price: "Consulte", slug: "arquitetura-comercial" },
       { name: "Tea Mind | Business AI", price: "R$ 75/mês", slug: "ia-business" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Para quem já tem um negócio de chá rodando — mesmo que travado.",
     slug: "sprint-smart",
@@ -1145,6 +1151,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
       { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Para quem busca o caminho mais completo, com 36 meses de acesso e 6 encontros de arquitetura estratégica.",
     slug: "full-experience",
@@ -1166,8 +1173,9 @@ export const programs: Record<string, ProgramData> = {
     price: "R$ 4.500",
     cta: "Quero clareza agora",
     secondary: [
-      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 47", slug: "livro" },
-      { name: "A Xícara de Chá Perfeita", price: "R$ 297", slug: "xicara-perfeita" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
+      { name: "A Xícara de Chá Perfeita", price: "R$ 197", slug: "xicara-perfeita" },
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 44", slug: "livro" },
     ],
     note: "Você não está atrasada. Está exatamente no momento certo para esse programa.",
     slug: "sprint-smart",
@@ -1278,6 +1286,46 @@ export const programs: Record<string, ProgramData> = {
     ],
     note: "Recomendada para tea blenders e marcas em desenvolvimento.",
     slug: "ia-blender",
+  },
+  iced_tea: {
+    badge: "Curso de Especialização",
+    title: "Iced Tea Academy —\ninteligência e arquitetura de chás gelados.",
+    desc: "Imersão prática e estratégica dedicada ao universo dos chás gelados — da criação de sabores e apresentações diferenciadas à construção de produtos alinhados ao consumidor moderno.",
+    program: "Iced Tea Academy",
+    subtitle: "Inteligência e Arquitetura de Chás Gelados",
+    tagline: "Pense o chá como produto e o produto como negócio",
+    longDescription: [
+      "O Iced Tea Academy é uma imersão prática e estratégica dedicada ao universo dos chás gelados — desde a criação de sabores e apresentações diferenciadas até a construção de produtos alinhados às expectativas do consumidor moderno.",
+      "Engenharia de Cardápios: desenvolvimento de receitas que conversam com tendências de consumo e posicionamento de marca. Técnicas de Preparação e Consistência: métodos avançados para dominar desde infusões frias até combinações inovadoras que se destacam em cardápios e coquetelaria.",
+      "Estratégias Comerciais Aplicadas: como transformar o iced tea em um ativo de negócio — escalável, memorável e lucrativo. Construção de Propostas Irresistíveis: do cardápio à embalagem, do naming à narrativa que vende no ponto de venda.",
+      "Este curso não é sobre 'fazer chá gelado'. É sobre pensar o chá como produto e o produto como negócio — uma abordagem que já diferencia marcas emergentes no mercado global.",
+    ],
+    forWhom: [
+      "Quer alavancar um negócio já existente com uma frente de chá gelado",
+      "Deseja criar uma marca diferenciada no ecossistema de bebidas inovadoras",
+      "Busca repertório técnico e comercial para iced teas em cardápios e coquetelaria",
+      "Quer estruturar produtos escaláveis, memoráveis e lucrativos",
+    ],
+    includes: [
+      "Materiais em PDF e receitas estruturadas",
+      "Suporte e acesso ao conteúdo por 12 meses",
+      "Repertório profissional de receitas de iced teas e drinks",
+      "Ferramentas de apresentação para cardápios premium",
+      "Bases para estruturação de produtos em sua própria marca",
+      "Certificado de conclusão emitido pelo Tea Mind Business Hub",
+    ],
+    howItWorks:
+      "Formação aplicada que combina engenharia de cardápios, técnicas de preparação, estratégia comercial e construção de propostas — para você liderar no ecossistema de chá gelado e bebidas inovadoras.",
+    price: "R$ 287",
+    installments: "12x R$ 30,56 ou à vista com desconto",
+    link: "https://pay.hotmart.com/T104512387W",
+    cta: "Quero o Iced Tea Academy",
+    secondary: [
+      { name: "A Xícara de Chá Perfeita", price: "R$ 197", slug: "xicara-perfeita" },
+      { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 44", slug: "livro" },
+    ],
+    note: "Vale para qualquer perfil — o filtro principal é o seu momento de investimento.",
+    slug: "iced-tea-academy",
   },
   ia_business: {
     badge: "Ferramenta de IA",
@@ -1416,7 +1464,17 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     slug: "xicara-perfeita",
     link: "https://pay.hotmart.com/I104532004B?off=8h3bcu33",
   };
+  const icedTea: EntryProduct = {
+    name: "Iced Tea Academy",
+    price: "R$ 287",
+    desc: "Imersão prática e estratégica em chás gelados — engenharia de cardápios, técnicas avançadas e estratégia comercial para transformar iced tea em produto de mercado.",
+    cta: "Quero o Iced Tea Academy",
+    slug: "iced-tea-academy",
+    link: "https://pay.hotmart.com/T104512387W",
+  };
 
+  // Iced Tea (R$ 287) cabe em inv_entrada e acima — adicionado como opção em entry results
+  const includeIcedTea = inv === "inv_entrada";
 
   if (rel === "profissional" || rel === "estudando") {
     const sensoryAI: EntryProduct = {
@@ -1454,7 +1512,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
         "Reorganizar um negócio exige investimento maior, mas a Business AI já te dá inteligência estratégica para começar a corrigir o rumo agora.";
       bridge =
         "Quando estiver pronta para o programa completo, o Sprint Smart (R$ 4.500) é o próximo passo natural para reorganizar tudo com método.";
-      return { title, desc, cards: [businessAI, sensoryAI, blenderAI], bridge };
+      return { title, desc, cards: includeIcedTea ? [businessAI, sensoryAI, blenderAI, icedTea] : [businessAI, sensoryAI, blenderAI], bridge };
     }
 
     if (int === "prof_formacao") {
@@ -1468,7 +1526,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
     return {
       title,
       desc,
-      cards: [sensoryAI, blenderAI, businessAI],
+      cards: includeIcedTea ? [sensoryAI, blenderAI, businessAI, icedTea] : [sensoryAI, blenderAI, businessAI],
       bridge,
     };
   }
@@ -1484,7 +1542,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   return {
     title: "Todo grande projeto começa com um primeiro passo honesto.",
     desc: "Antes de entrar no mercado de chá, entender como ele funciona é o investimento mais inteligente — e acessível — que você pode fazer hoje.",
-    cards: inv === "inv_micro" ? [livro] : [xcp, livro],
+    cards: inv === "inv_micro" ? [livro] : includeIcedTea ? [icedTea, xcp, livro] : [xcp, livro],
     bridge: `Quando estiver pronta para o próximo nível, ${proxPrograma} é o caminho natural para transformar essa base em atuação real.`,
   };
 }
