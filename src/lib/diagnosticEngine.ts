@@ -1512,7 +1512,7 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
         "Reorganizar um negócio exige investimento maior, mas a Business AI já te dá inteligência estratégica para começar a corrigir o rumo agora.";
       bridge =
         "Quando estiver pronta para o programa completo, o Sprint Smart (R$ 4.500) é o próximo passo natural para reorganizar tudo com método.";
-      return { title, desc, cards: [businessAI, sensoryAI, blenderAI], bridge };
+      return { title, desc, cards: includeIcedTea ? [businessAI, sensoryAI, blenderAI, icedTea] : [businessAI, sensoryAI, blenderAI], bridge };
     }
 
     if (int === "prof_formacao") {
