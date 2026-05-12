@@ -183,16 +183,35 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
 
           {/* Price + CTAs */}
           <div className="mt-2">
-            <div className="mb-1 font-display text-[32px] font-normal text-foreground">
-              {program.price}
-              {program.price !== "Consulte" && (
-                <span className="ml-2 font-body text-base font-light text-muted-foreground">à vista</span>
-              )}
-            </div>
-            {program.installments && (
-              <div className="mb-4 font-body text-sm text-muted-foreground">{program.installments}</div>
-            )}
-            {!program.installments && <div className="mb-4" />}
+            {(() => {
+              const monthly = extractMonthly(program.installments);
+              if (monthly) {
+                return (
+                  <>
+                    <div className="mb-1 font-display text-[32px] font-normal text-foreground">
+                      {monthly}
+                      <span className="ml-2 font-body text-base font-light text-muted-foreground">
+                        12x
+                      </span>
+                    </div>
+                    <div className="mb-4 font-body text-sm text-muted-foreground">
+                      ou {program.price} à vista com desconto
+                    </div>
+                  </>
+                );
+              }
+              return (
+                <>
+                  <div className="mb-1 font-display text-[32px] font-normal text-foreground">
+                    {program.price}
+                    {program.price !== "Consulte" && (
+                      <span className="ml-2 font-body text-base font-light text-muted-foreground">à vista</span>
+                    )}
+                  </div>
+                  <div className="mb-4" />
+                </>
+              );
+            })()}
             {(() => {
               const showWhatsapp = parsePriceValue(program.price) >= 4000 || program.price === "Consulte";
               const ctaClass = "inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent";
