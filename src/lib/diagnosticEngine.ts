@@ -976,6 +976,7 @@ export const programs: Record<string, ProgramData> = {
     secondary: [
       { name: "Especialização em Eventos com Chá", price: "R$ 1.530", slug: "especializacao-eventos" },
       { name: "Especialização em Neurogastronomia", price: "R$ 1.997", slug: "especializacao-neurogastronomia" },
+      { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Disponível para profissionais certificados.",
     slug: "especializacao-harmonizacao",
