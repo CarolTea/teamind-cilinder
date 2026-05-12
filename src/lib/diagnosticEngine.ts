@@ -1464,9 +1464,9 @@ export function buildEntryResult(state: DiagnosticState): EntryResult {
   // INICIANTE — apenas Livro/XCP, com bridge contextual ao programa permitido
   const proxPrograma =
     int === "inic_profissao"
-      ? "Atuar com Chá (R$ 4.500)"
+      ? "Atuar com Chá (R$ 4.400)"
       : int === "inic_produto"
-      ? "Marca de Chá (R$ 4.500)"
+      ? "Marca de Chá (R$ 4.400)"
       : "Sprint Smart (R$ 4.500)";
 
   return {
