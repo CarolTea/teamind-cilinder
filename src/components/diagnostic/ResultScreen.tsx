@@ -190,9 +190,6 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
                   <>
                     <div className="mb-1 font-display text-[32px] font-normal text-foreground">
                       {monthly}
-                      <span className="ml-2 font-body text-base font-light text-muted-foreground">
-                        12x
-                      </span>
                     </div>
                     <div className="mb-4 font-body text-sm text-muted-foreground">
                       ou {program.price} à vista com desconto
