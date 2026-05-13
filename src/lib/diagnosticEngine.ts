@@ -947,10 +947,12 @@ export const programs: Record<string, ProgramData> = {
     includes: EVENTOS_INCLUDES,
     howItWorks:
       "Especialização prática e aplicada, voltada a quem deseja transformar o chá em experiências comercializáveis, com padrão profissional e repertório próprio.",
-    price: "R$ 1.530",
-    cta: "Quero criar experiências",
-    secondary: [
-      { name: "Especialização em Harmonização com Chás", price: "R$ 1.530", slug: "especializacao-harmonizacao" },
+     price: "R$ 1.520",
+     installments: "12x R$ 161,87 ou à vista com desconto",
+     link: "https://pay.hotmart.com/L104513681S?off=7fonwm91",
+     cta: "Quero criar experiências",
+     secondary: [
+       { name: "Especialização em Harmonização com Chás", price: "R$ 1.620", slug: "especializacao-harmonizacao" },
       { name: "Especialização em Neurogastronomia", price: "R$ 1.997", slug: "especializacao-neurogastronomia" },
       { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
@@ -972,10 +974,12 @@ export const programs: Record<string, ProgramData> = {
     includes: HARM_INCLUDES,
     howItWorks:
       "Programa sensorial com método: você sai com mais segurança, repertório técnico e capacidade de criar harmonizações coerentes, memoráveis e estrategicamente pensadas.",
-    price: "R$ 1.530",
-    cta: "Quero me especializar",
-    secondary: [
-      { name: "Especialização em Eventos com Chá", price: "R$ 1.530", slug: "especializacao-eventos" },
+     price: "R$ 1.620",
+     installments: "12x R$ 172,51 ou à vista com desconto",
+     link: "https://pay.hotmart.com/W104514736G",
+     cta: "Quero me especializar",
+     secondary: [
+       { name: "Especialização em Eventos com Chá", price: "R$ 1.520", slug: "especializacao-eventos" },
       { name: "Especialização em Neurogastronomia", price: "R$ 1.997", slug: "especializacao-neurogastronomia" },
       { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
@@ -998,11 +1002,13 @@ export const programs: Record<string, ProgramData> = {
     includes: NEUROGASTRO_INCLUDES,
     howItWorks:
       "Estrutura: Aula 1 — Fundamentos da Análise Sensorial · Aula 2 — Fundamentos da Neurogastronomia · Aula 3 — Os 5 Sentidos · Aula 4 — Comportamento Alimentar · Aula 5 — Fitoquímica Sensorial · Aula 6 — Camellia sinensis · Aula 7 — Harmonização · Aula 8 — Design Sensorial e Posicionamento Profissional.",
-    price: "R$ 1.997",
-    cta: "Quero me especializar",
-    secondary: [
-      { name: "Especialização em Eventos com Chá", price: "R$ 1.530", slug: "especializacao-eventos" },
-      { name: "Especialização em Harmonização com Chás", price: "R$ 1.530", slug: "especializacao-harmonizacao" },
+     price: "R$ 1.997",
+     installments: "12x R$ 212,66 ou à vista com desconto",
+     link: "https://pay.hotmart.com/Q104515097L?off=ibi91ill",
+     cta: "Quero me especializar",
+     secondary: [
+       { name: "Especialização em Eventos com Chá", price: "R$ 1.520", slug: "especializacao-eventos" },
+       { name: "Especialização em Harmonização com Chás", price: "R$ 1.620", slug: "especializacao-harmonizacao" },
       { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
     ],
     note: "Exclusivo para profissionais certificados do universo do chá.",
