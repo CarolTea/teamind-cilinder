@@ -1,33 +1,43 @@
-## Diagnóstico do problema
+## Atualizar links e preços das três Especializações
 
-Encontrei o bug exato. O fluxo de "Estou estudando ou me formando" foi unificado com o de "Sou profissional" (ambos vão para a tela `s2a` com as opções `prof_aprofundar`, `prof_crescer`, `prof_formacao`, `prof_ferramentas`).
+Vou atualizar `src/lib/diagnosticEngine.ts` com os dados que você passou.
 
-Porém o motor de recomendação (`getProgram` em `src/lib/diagnosticEngine.ts`) só trata essas opções `prof_*` quando `s1 === "profissional"`. Para `s1 === "estudando"`, o código procura intenções antigas `estud_profissao / estud_produto / estud_negocio` que **não aparecem mais** na tela. Resultado: a função cai no `programs.default` no fim do arquivo — que é justamente "Tea Mind Atuação com Chá / Sommelier de Chá / R$ 4.500", a tela errada que você viu.
+### Mudanças por programa
 
-Foi por isso que, mesmo escolhendo "Quero me aprofundar" → "Eventos com Chá", o resultado veio como Sommelier R$ 4.500.
+**`esp_eventos`** (Especialização em Eventos com Chá)
+- `price`: `R$ 1.530` → `R$ 1.520`
+- `installments`: adicionar `12x R$ 161,87 ou à vista com desconto`
+- `link`: adicionar `https://pay.hotmart.com/L104513681S?off=7fonwm91`
 
-## Correção
+**`esp_harm`** (Especialização em Harmonização com Chás)
+- `price`: `R$ 1.530` → `R$ 1.620`
+- `installments`: adicionar `12x R$ 172,51 ou à vista com desconto`
+- `link`: adicionar `https://pay.hotmart.com/W104514736G`
 
-### `src/lib/diagnosticEngine.ts` — função `getProgram`
+**`esp_neuro`** (Especialização em Neurogastronomia)
+- `price`: manter `R$ 1.997`
+- `installments`: adicionar `12x R$ 212,66 ou à vista com desconto`
+- `link`: adicionar `https://pay.hotmart.com/Q104515097L?off=ibi91ill`
 
-Unificar `estudando` ao mesmo bloco de `profissional`, já que ambos passam pelas mesmas opções:
+### Cards "Você também pode começar por aqui" (referências cruzadas)
+Como mudaram os preços de Eventos e Harmonização, atualizar também as menções nos `secondary` de outros programas:
+- `R$ 1.530` para Eventos → `R$ 1.520`
+- `R$ 1.530` para Harmonização → `R$ 1.620`
 
-- `prof_aprofundar` + `esp_eventos` → `programs.esp_eventos` (Especialização em Eventos com Chá)
-- `prof_aprofundar` + `esp_harm` → `programs.esp_harm`
-- `prof_aprofundar` + `esp_neuro` → `programs.esp_neuro`
-- `prof_crescer` → Sprint Smart ou Arquitetura
-- `prof_formacao` → Atuação / Laboratório / dual
-- `prof_ferramentas` → IAs combo
-- Investimento `inv_alto` continua promovendo para Full / Arquitetura conforme já existe
+(aparecem em `esp_eventos`, `esp_harm`, `esp_neuro`)
 
-O bloco antigo `if (rel === "estudando") { ... estud_* }` será removido (é código morto — essas chaves não chegam mais ao motor depois da unificação de telas).
+---
 
-Sem mudanças em outras telas, no fluxo, no formulário ou no `ResultScreen`. Nada de novo: só consertar o roteamento de recomendação.
+## Programas sem link ou sem preço de venda
 
-## Validação
+Auditando os outros programas, encontrei estes casos que **ainda precisam de link/preço** para que o botão CTA leve direto à compra:
 
-Refazer o fluxo: Estudando → Quero me aprofundar → Eventos com Chá → qualquer comprometimento → investimento R$ 300–2.000. Resultado esperado: card "Especialização em Eventos com Chá" com o preço e textos corretos vindos de `programs.esp_eventos`, não mais o card genérico de R$ 4.500.
+1. **Combo Tea Mind IAs — Plano Anual** (`ias_combo`) — `R$ 998/ano`, sem link e sem parcelamento.
+2. **Tea Mind | Sensory AI** (`ia_sensory`) — `R$ 75/mês`, sem link.
+3. **Tea Mind | Blend AI** (`ia_blender`) — `R$ 75/mês`, sem link.
+4. **Tea Mind | Business AI** (`ia_business`) — `R$ 75/mês`, sem link.
+5. **Tea Mind Arquitetura Comercial** (`arquitetura`) — preço `Consulte`, sem link. *(Acredito que seja proposital por estar em pré-lançamento — confirma?)*
 
-## Observação técnica
+Os demais (Atuação, Laboratório, Sprint, Full, Livro, Xícara Perfeita, Iced Tea Academy) já estão com link e parcelamento corretos.
 
-Não vou mexer em preços, textos dos programas ou no que já está cadastrado em `programs`. Os textos errados que você viu eram só o `programs.default` sendo exibido por engano. Assim que o roteamento mandar para o programa correto (`esp_eventos`), os textos certos aparecem automaticamente.
+**Pode me passar os links e parcelamentos das 4 IAs?** E confirma se Arquitetura Comercial deve continuar como "Consulte" + WhatsApp ou se já tem link de venda.
