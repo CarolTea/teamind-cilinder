@@ -88,7 +88,14 @@ const Index = () => {
         {stage === "flow" && (
           <DiagnosticFlow key="flow" onResult={handleResult} onEntryResult={handleEntryResult} />
         )}
-        {stage === "lead" && <LeadCapture key="lead" onSubmit={handleLeadSubmit} />}
+        {stage === "lead" && (
+          <LeadCapture
+            key="lead"
+            onSubmit={handleLeadSubmit}
+            isLoading={isSubmitting}
+            errorMessage={submitError}
+          />
+        )}
         {stage === "result" && (
           <ResultScreen
             key="result"
