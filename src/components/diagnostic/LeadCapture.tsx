@@ -98,8 +98,14 @@ export default function LeadCapture({ onSubmit, isLoading, errorMessage }: LeadC
             size="lg"
             className="w-full rounded-xl py-6 font-body text-base font-semibold"
           >
-            {isLoading ? "Processando..." : "ENVIAR"}
+            {isLoading ? "Enviando..." : "ENVIAR"}
           </Button>
+
+          {errorMessage && (
+            <p className="text-center font-body text-sm text-destructive" role="alert">
+              {errorMessage}
+            </p>
+          )}
         </form>
 
         <p className="mt-6 text-center font-body text-xs text-muted-foreground">
