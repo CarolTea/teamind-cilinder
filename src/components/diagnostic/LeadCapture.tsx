@@ -5,15 +5,17 @@ import { Button } from "@/components/ui/button";
 interface LeadCaptureProps {
   onSubmit: (name: string, email: string, whatsapp: string) => void;
   isLoading?: boolean;
+  errorMessage?: string | null;
 }
 
-export default function LeadCapture({ onSubmit, isLoading }: LeadCaptureProps) {
+export default function LeadCapture({ onSubmit, isLoading, errorMessage }: LeadCaptureProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     if (!name.trim() || !email.trim()) return;
     onSubmit(name.trim(), email.trim(), phone.trim());
   };
