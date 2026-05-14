@@ -46,23 +46,42 @@ const Index = () => {
           : program.program
         : entryResult?.cards[0]?.name ?? null;
 
-      const { error } = await supabase.from("diagnostic_leads").insert([
-        {
-          name,
-          email,
-          whatsapp,
-          answers: ({
-            ...diagnosticState?.answers,
-            subAnswers: diagnosticState?.subAnswers,
-          }) as unknown as Json,
-          recommended_profile: diagnosticState?.answers.s1 ?? null,
-          recommended_program: recommended,
-        },
+      const recommendedProfile = diagnosticState?.answers.s1 ?? null;
+
+      const [insertRes, sendpulseRes] = await Promise.all([
+        supabase.from("diagnostic_leads").insert([
+          {
+            name,
+            email,
+            whatsapp,
+            answers: ({
+              ...diagnosticState?.answers,
+              subAnswers: diagnosticState?.subAnswers,
+            }) as unknown as Json,
+            recommended_profile: recommendedProfile,
+            recommended_program: recommended,
+          },
+        ]),
+        supabase.functions.invoke("send-to-sendpulse", {
+          body: {
+            name,
+            email,
+            phone: whatsapp,
+            recommended_program: recommended,
+            recommended_profile: recommendedProfile,
+          },
+        }),
       ]);
 
-      if (error) {
-        console.error("Failed to save lead:", error);
-        setSubmitError("Não conseguimos enviar seus dados. Verifique sua conexão e tente novamente.");
+      if (insertRes.error) {
+        console.error("Failed to save lead (backend):", insertRes.error);
+      }
+
+      const sendpulseData = sendpulseRes.data as { ok?: boolean; error?: string } | null;
+      const sendpulseFailed = !!sendpulseRes.error || !sendpulseData?.ok;
+      if (sendpulseFailed) {
+        console.error("Failed to send to SendPulse:", sendpulseRes.error || sendpulseData?.error);
+        setSubmitError("Não conseguimos registrar seu contato agora. Tente novamente em instantes.");
         return;
       }
 
