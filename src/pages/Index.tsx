@@ -19,6 +19,8 @@ const Index = () => {
   const [program, setProgram] = useState<ProgramResult | undefined>();
   const [entryResult, setEntryResult] = useState<EntryResult | undefined>();
   const [diagnosticState, setDiagnosticState] = useState<DiagnosticState | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleResult = (prog: ProgramResult, state: DiagnosticState) => {
     setProgram(prog);

@@ -1,43 +1,34 @@
-## Atualizar links e preços das três Especializações
+# Plano
 
-Vou atualizar `src/lib/diagnosticEngine.ts` com os dados que você passou.
+## O que vou corrigir
+- Ajustar o envio do formulário para tratar falha de gravação corretamente, em vez de avançar silenciosamente para a próxima etapa.
+- Adicionar estado de carregamento e feedback de erro/sucesso no formulário para deixar claro quando os dados foram realmente enviados.
+- Validar o payload salvo no backend e conferir se o fluxo só vai para o resultado depois da gravação concluída com sucesso.
 
-### Mudanças por programa
+## O que encontrei
+- O formulário chama `handleLeadSubmit` corretamente.
+- Hoje o código faz o insert, mas não checa o `error` retornado pela operação.
+- Mesmo se a gravação falhar, o fluxo executa `setStage("result")`, então parece que “não enviou” e ainda assim segue adiante.
+- O backend está disponível e a tabela de leads existe com inserção pública habilitada.
 
-**`esp_eventos`** (Especialização em Eventos com Chá)
-- `price`: `R$ 1.530` → `R$ 1.520`
-- `installments`: adicionar `12x R$ 161,87 ou à vista com desconto`
-- `link`: adicionar `https://pay.hotmart.com/L104513681S?off=7fonwm91`
+## Implementação
+1. Atualizar `src/pages/Index.tsx`
+   - Criar `isSubmitting` e `submitError`.
+   - Checar a resposta de `supabase.from("diagnostic_leads").insert(...)`.
+   - Só navegar para `result` quando não houver erro.
+   - Exibir log e mensagem útil quando a gravação falhar.
 
-**`esp_harm`** (Especialização em Harmonização com Chás)
-- `price`: `R$ 1.530` → `R$ 1.620`
-- `installments`: adicionar `12x R$ 172,51 ou à vista com desconto`
-- `link`: adicionar `https://pay.hotmart.com/W104514736G`
+2. Atualizar `src/components/diagnostic/LeadCapture.tsx`
+   - Receber `isLoading` e mensagem de erro.
+   - Desabilitar o botão e evitar duplo envio.
+   - Mostrar feedback visível abaixo do formulário quando o envio falhar.
 
-**`esp_neuro`** (Especialização em Neurogastronomia)
-- `price`: manter `R$ 1.997`
-- `installments`: adicionar `12x R$ 212,66 ou à vista com desconto`
-- `link`: adicionar `https://pay.hotmart.com/Q104515097L?off=ibi91ill`
+3. Validar o comportamento
+   - Confirmar no preview que o submit dispara de fato.
+   - Confirmar que, em sucesso, o lead é salvo e o fluxo avança.
+   - Confirmar que, em falha, o usuário permanece no formulário com feedback claro.
 
-### Cards "Você também pode começar por aqui" (referências cruzadas)
-Como mudaram os preços de Eventos e Harmonização, atualizar também as menções nos `secondary` de outros programas:
-- `R$ 1.530` para Eventos → `R$ 1.520`
-- `R$ 1.530` para Harmonização → `R$ 1.620`
-
-(aparecem em `esp_eventos`, `esp_harm`, `esp_neuro`)
-
----
-
-## Programas sem link ou sem preço de venda
-
-Auditando os outros programas, encontrei estes casos que **ainda precisam de link/preço** para que o botão CTA leve direto à compra:
-
-1. **Combo Tea Mind IAs — Plano Anual** (`ias_combo`) — `R$ 998/ano`, sem link e sem parcelamento.
-2. **Tea Mind | Sensory AI** (`ia_sensory`) — `R$ 75/mês`, sem link.
-3. **Tea Mind | Blend AI** (`ia_blender`) — `R$ 75/mês`, sem link.
-4. **Tea Mind | Business AI** (`ia_business`) — `R$ 75/mês`, sem link.
-5. **Tea Mind Arquitetura Comercial** (`arquitetura`) — preço `Consulte`, sem link. *(Acredito que seja proposital por estar em pré-lançamento — confirma?)*
-
-Os demais (Atuação, Laboratório, Sprint, Full, Livro, Xícara Perfeita, Iced Tea Academy) já estão com link e parcelamento corretos.
-
-**Pode me passar os links e parcelamentos das 4 IAs?** E confirma se Arquitetura Comercial deve continuar como "Consulte" + WhatsApp ou se já tem link de venda.
+## Detalhes técnicos
+- Arquivos previstos: `src/pages/Index.tsx`, `src/components/diagnostic/LeadCapture.tsx`.
+- Sem mudanças de banco neste passo, a menos que a validação revele um problema estrutural novo.
+- Vou manter o fluxo atual e corrigir apenas a lógica de envio e feedback.
