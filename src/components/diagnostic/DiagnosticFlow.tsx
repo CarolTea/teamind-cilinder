@@ -99,6 +99,10 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
     if (!subs) return;
 
     const subKey = `sub_${state.subIndex}`;
+    trackEvent("step_answered", {
+      step_id: `s3b_${state.subIndex}`,
+      answer: Array.isArray(value) ? value.join(",") : value,
+    });
     const newSubAnswers = { ...state.subAnswers, [subKey]: value };
 
     if (state.subIndex < subs.length - 1) {
