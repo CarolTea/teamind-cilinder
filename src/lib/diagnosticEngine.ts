@@ -599,9 +599,11 @@ export function getNextScreen(
   if (currentScreen === "s4b") {
     const rel = state.answers.s1;
     const isLowInv = chosenValue === "inv_micro" || chosenValue === "inv_entrada";
-    // Iniciante com inv_medio (até R$2k) não cabe em nenhum programa permitido (R$4.500+) → entry
-    const iniciantSemOrcamento = rel === "iniciante" && chosenValue === "inv_medio";
-    return { nextScreen: (isLowInv || iniciantSemOrcamento) ? "s5b" : "s5", answerKey: "inv" };
+    // Iniciante sempre vai para s5 (programa principal Sommelier/Tea Blender + secundários por faixa)
+    if (rel === "iniciante") {
+      return { nextScreen: "s5", answerKey: "inv" };
+    }
+    return { nextScreen: isLowInv ? "s5b" : "s5", answerKey: "inv" };
   }
 
   return { nextScreen: "s5", answerKey: currentScreen };
