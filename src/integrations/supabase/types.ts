@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      diagnostic_events: {
+        Row: {
+          answer: string | null
+          created_at: string
+          event_type: string
+          id: string
+          referrer: string | null
+          session_id: string
+          step_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          answer?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          referrer?: string | null
+          session_id: string
+          step_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          answer?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          referrer?: string | null
+          session_id?: string
+          step_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       diagnostic_leads: {
         Row: {
           answers: Json
