@@ -4,6 +4,7 @@ import DiagnosticFlow from "@/components/diagnostic/DiagnosticFlow";
 import LeadCapture from "@/components/diagnostic/LeadCapture";
 import ResultScreen from "@/components/diagnostic/ResultScreen";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent, getSessionId } from "@/lib/analytics";
 import {
   isDualResult,
   type ProgramResult,
