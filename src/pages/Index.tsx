@@ -101,6 +101,10 @@ const Index = () => {
   };
 
   const handleRestart = () => {
+    trackEvent("restart", { step_id: "result" });
+    // new diagnostic = new session
+    try { localStorage.removeItem("tmh_session_id"); } catch { /* noop */ }
+    void getSessionId();
     setStage("flow");
     setProgram(undefined);
     setEntryResult(undefined);
