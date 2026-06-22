@@ -1,44 +1,57 @@
-## O que vou corrigir
+# Opção B — Funil interno do diagnóstico
 
-Hoje o formulário do diagnóstico foi reescrito como um formulário React puro e **só salva no backend (Supabase)** — a integração com a SendPulse foi removida em uma iteração anterior. Por isso os leads não aparecem mais lá.
+Hoje você só vê quem completou o formulário (4 leads em junho, todos perfil "iniciante", cada um direcionado a um programa diferente). Para enxergar **onde as pessoas desistem**, vamos gravar cada passo do diagnóstico no banco e montar um painel.
 
-Vou reintegrar a SendPulse mantendo também o backup no backend.
+## O que será construído
 
-## Como vai funcionar
+### 1. Nova tabela `diagnostic_events`
+Cada visitante recebe um `session_id` (gerado no navegador, salvo em `localStorage`) e cada interação vira uma linha:
 
-1. Usuário preenche Nome / Email / Telefone no formulário atual.
-2. Ao clicar em **ENVIAR**, o app dispara em paralelo:
-   - `POST` para a API da SendPulse, criando/atualizando o contato na mailing list configurada.
-   - `INSERT` no `diagnostic_leads` (backup com respostas do diagnóstico).
-3. Só avança para a tela de resultado **depois que o envio para a SendPulse retorna sucesso**. Se a SendPulse falhar, mostro a mensagem de erro e mantenho o usuário no formulário (o backup no Supabase ocorre mesmo assim, então nenhum lead é perdido).
+| coluna | o que guarda |
+|---|---|
+| `session_id` | identificador anônimo do visitante |
+| `event_type` | `session_start`, `step_viewed`, `step_answered`, `lead_submitted`, `result_viewed`, `restart` |
+| `step_id` | qual pergunta (ex: `s1`, `s2`, `sub_s3_a`) |
+| `answer` | resposta escolhida (quando aplicável) |
+| `created_at` | timestamp |
+| `user_agent` / `referrer` | origem do tráfego |
 
-## Implementação técnica
+RLS: `INSERT` liberado para `anon` (precisamos registrar visitante sem login); `SELECT` só via service_role (lido pela edge function do admin).
 
-1. **Edge Function `send-to-sendpulse`** (`supabase/functions/send-to-sendpulse/index.ts`)
-   - Recebe `{ name, email, phone, answers, recommended_program }`.
-   - Faz OAuth client_credentials na SendPulse (`https://api.sendpulse.com/oauth/access_token`) usando `SENDPULSE_CLIENT_ID` e `SENDPULSE_CLIENT_SECRET`.
-   - Chama `POST /addressbooks/{SENDPULSE_BOOK_ID}/emails` com o contato e variáveis (Nome, Telefone, Programa).
-   - Retorna `{ ok: true }` ou `{ ok: false, error }` com CORS habilitado.
+### 2. Instrumentação no app
+- `DiagnosticFlow.tsx`: dispara `session_start` ao montar, `step_viewed` ao trocar de tela, `step_answered` ao escolher opção.
+- `LeadCapture.tsx`: dispara `lead_submitted` no envio.
+- `ResultScreen.tsx`: dispara `result_viewed` ao abrir e `restart` no botão recomeçar.
+- Função utilitária `trackEvent()` em `src/lib/analytics.ts` faz `insert` direto (fire-and-forget, sem travar UI).
 
-2. **Secrets (a serem adicionados)**
-   - `SENDPULSE_CLIENT_ID`
-   - `SENDPULSE_CLIENT_SECRET`
-   - `SENDPULSE_BOOK_ID` (ID da mailing list de destino)
+### 3. Página `/admin` protegida
+Rota nova com tela de senha simples (senha guardada como secret `ADMIN_DASHBOARD_PASSWORD`, validada por edge function — nada hardcoded no front).
 
-3. **`src/pages/Index.tsx`**
-   - No `handleLeadSubmit`, chamar `supabase.functions.invoke("send-to-sendpulse", { body: ... })` em paralelo com o `insert` no `diagnostic_leads`.
-   - Só `setStage("result")` quando a SendPulse retornar `ok: true`.
-   - Mensagens de erro distintas para falha de SendPulse vs. falha de backend.
+Após login, mostra:
+- **Funil**: nº de sessões iniciadas → quantas viram cada etapa → quantas chegaram ao formulário → quantas viram o resultado. Com taxa de conversão e de abandono por etapa.
+- **Filtro de período** (últimos 7/30 dias, mês atual, intervalo custom).
+- **Distribuição de respostas** por pergunta (gráfico de barras).
+- **Lista de leads** do período (nome, email, whatsapp, perfil, programa recomendado, data) com export CSV.
 
-4. **`src/components/diagnostic/LeadCapture.tsx`**
-   - Sem mudanças visuais. Continua exibindo `errorMessage` e estado `isLoading` que já existem.
+### 4. Edge function `admin-dashboard-stats`
+Recebe senha + período, valida, retorna métricas agregadas usando `service_role` (única forma de ler `diagnostic_events` e `diagnostic_leads`).
 
-## Validação
+## Detalhes técnicos
 
-- Conferir no preview que o envio dispara as duas requisições.
-- Confirmar nos logs da edge function que a SendPulse responde 2xx e o contato aparece na mailing list.
-- Confirmar que falhas mostram a mensagem correta e o usuário não avança.
+- **Migração SQL**: cria `diagnostic_events` com índices em `(session_id)` e `(created_at, event_type)`, GRANTs (`INSERT` p/ `anon` e `authenticated`, `ALL` p/ `service_role`), RLS + policy.
+- **Sem PII no evento**: não gravamos nome/email em `diagnostic_events`. O cruzamento com lead acontece via `session_id` (passado também no `lead_submitted`).
+- **LGPD**: como é tracking anônimo de produto sem cookie de terceiros, não precisa de banner. Documentado num comentário na função.
+- **Volume**: ~10–30 eventos por sessão. Tranquilo no plano free do Cloud por muito tempo.
+- **Página `/admin`** fica fora do flow normal, sem link visível, indexação bloqueada via `robots.txt`.
 
-## Observação
+## Fora de escopo (fica pra depois)
 
-Para a edge function funcionar, vou pedir os 3 secrets acima após sua aprovação. Eles ficam só no backend — não são expostos no navegador.
+- Google Analytics (Opção A — você confirmou que faz depois).
+- Gráficos de origem de tráfego/UTM (depende do A).
+- Alertas por email quando funil cair.
+
+## O que preciso confirmar antes
+
+1. **Senha do admin**: vou pedir via secret no momento da implementação — você define qualquer string forte.
+2. **Período do dashboard padrão**: abre em "últimos 30 dias" — ok?
+3. **Tracking retroativo**: os 4 leads de junho **não terão eventos de funil** (só passamos a gravar agora). A partir do deploy, todo visitante novo é rastreado. Tudo bem?
