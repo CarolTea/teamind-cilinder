@@ -86,6 +86,11 @@ const Index = () => {
         return;
       }
 
+      trackEvent("lead_submitted", {
+        step_id: "lead",
+        answer: recommended ?? recommendedProfile ?? null,
+      });
+      trackEvent("result_viewed", { step_id: "result" });
       setStage("result");
     } catch (err) {
       console.error("Failed to save lead:", err);
