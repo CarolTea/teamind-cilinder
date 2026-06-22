@@ -31,6 +31,22 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
   // For multi-select sub-questions
   const [multiSelected, setMultiSelected] = useState<string[]>([]);
 
+  // Fire session_start once
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    trackEvent("session_start", { step_id: "welcome" });
+  }, []);
+
+  // Fire step_viewed whenever the visible step changes
+  const stepKey = state.currentScreen === "s3b"
+    ? `s3b_${state.subIndex}`
+    : state.currentScreen;
+  useEffect(() => {
+    trackEvent("step_viewed", { step_id: stepKey });
+  }, [stepKey]);
+
   const screen = getScreenData(state.currentScreen, state);
   const progress = getProgress(state.currentScreen);
   const insight = state.currentScreen === "s3" ? getInsightForS3(state) : null;
