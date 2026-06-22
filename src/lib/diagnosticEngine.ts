@@ -1429,21 +1429,74 @@ export function getProgram(state: DiagnosticState): ProgramResult {
   // (Bloco antigo de "estudando" com chaves estud_* removido — agora unificado acima.)
 
   // ──────────────────────────────────────
-  // INICIANTE — apenas Livro, XCP, Atuar, Marca, Full, Sprint.
-  // Programas (R$ 4.500+) só com inv_programa ou inv_alto.
-  // Demais casos caem no entry (Livro/XCP) via getNextScreen.
+  // INICIANTE — produto principal definido pela INTENÇÃO/CONTEXTO,
+  // secundários definidos pela faixa de INVESTIMENTO.
   // ──────────────────────────────────────
   if (rel === "iniciante") {
-    const canAffordProgram = inv === "inv_programa" || inv === "inv_alto";
-    if (int === "inic_profissao" && canAffordProgram) return programs.atuacao;
-    if (int === "inic_produto" && canAffordProgram) return programs.laboratorio;
-    if (int === "inic_negocio") {
-      if (inv === "inv_alto") return programs.full;
-      if (inv === "inv_programa") return programs.estud_negocio_confusa; // Sprint
-    }
+    return buildIniciantePrincipal(int, con, inv);
   }
 
   return programs.default;
+}
+
+// ── Iniciante: produto principal por intenção/contexto ──
+function pickInicianteMainKey(int: string, con: string): "atuacao" | "laboratorio" {
+  if (int === "inic_profissao") return "atuacao";
+  if (int === "inic_produto") return "laboratorio";
+  if (int === "inic_negocio") {
+    if (con === "digital") return "laboratorio";
+    // espaco, servico → Sommelier
+    return "atuacao";
+  }
+  return "atuacao";
+}
+
+// ── Iniciante: secundários por faixa de investimento ──
+const INICIANTE_SECONDARY_BY_INV: Record<string, SecondaryItem[]> = {
+  inv_micro: [
+    { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 44", slug: "livro" },
+  ],
+  inv_entrada: [
+    { name: "Livro Como Criar Sua Empresa de Chá", price: "R$ 44", slug: "livro" },
+    { name: "A Xícara de Chá Perfeita", price: "R$ 197", slug: "xicara-perfeita" },
+    { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
+  ],
+  inv_medio: [
+    { name: "A Xícara de Chá Perfeita", price: "R$ 197", slug: "xicara-perfeita" },
+    { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
+    { name: "Tea Mind Sprint Smart", price: "R$ 2.490", slug: "sprint-smart" },
+  ],
+  inv_programa: [
+    { name: "Tea Mind Sprint Smart", price: "R$ 2.490", slug: "sprint-smart" },
+    { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
+  ],
+  inv_alto: [
+    { name: "Tea Mind Full Experience", price: "R$ 9.080", slug: "full-experience" },
+    { name: "Tea Mind Atuação com Chá", price: "R$ 4.400", slug: "atuacao-com-cha" },
+    { name: "Tea Mind Laboratório de Marcas de Chá", price: "R$ 4.400", slug: "laboratorio-de-marcas" },
+    { name: "Iced Tea Academy", price: "R$ 287", slug: "iced-tea-academy" },
+  ],
+};
+
+const INV_BELOW_PROGRAM = new Set(["inv_micro", "inv_entrada", "inv_medio"]);
+
+function buildIniciantePrincipal(int: string, con: string, inv: string): ProgramResult {
+  const mainKey = pickInicianteMainKey(int, con);
+  const base = programs[mainKey];
+  const secondary = INICIANTE_SECONDARY_BY_INV[inv] ?? base.secondary;
+
+  // Remove o próprio programa principal da lista de secundários (caso apareça em inv_alto)
+  const filteredSecondary = secondary.filter((s) => s.slug !== base.slug);
+
+  const note = INV_BELOW_PROGRAM.has(inv)
+    ? `Este é o programa completo (${base.price}). Se ainda não é o momento de investir nele, comece pelos materiais abaixo — eles preparam o terreno para a formação.`
+    : base.note;
+
+  return {
+    ...base,
+    secondary: filteredSecondary,
+    note,
+  };
 }
 
 // --- Entry Result (low investment: inv_micro / inv_entrada) ---
