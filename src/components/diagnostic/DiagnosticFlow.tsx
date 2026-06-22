@@ -53,6 +53,7 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
 
   const handleChoice = useCallback((value: string) => {
     const { nextScreen, answerKey } = getNextScreen(state.currentScreen, value, state);
+    trackEvent("step_answered", { step_id: state.currentScreen, answer: value });
 
     const newState: DiagnosticState = {
       ...state,
