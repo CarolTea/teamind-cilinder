@@ -4,6 +4,7 @@ import DiagnosticFlow from "@/components/diagnostic/DiagnosticFlow";
 import LeadCapture from "@/components/diagnostic/LeadCapture";
 import ResultScreen from "@/components/diagnostic/ResultScreen";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent, getSessionId } from "@/lib/analytics";
 import {
   isDualResult,
   type ProgramResult,
@@ -85,6 +86,11 @@ const Index = () => {
         return;
       }
 
+      trackEvent("lead_submitted", {
+        step_id: "lead",
+        answer: recommended ?? recommendedProfile ?? null,
+      });
+      trackEvent("result_viewed", { step_id: "result" });
       setStage("result");
     } catch (err) {
       console.error("Failed to save lead:", err);
@@ -95,6 +101,10 @@ const Index = () => {
   };
 
   const handleRestart = () => {
+    trackEvent("restart", { step_id: "result" });
+    // new diagnostic = new session
+    try { localStorage.removeItem("tmh_session_id"); } catch { /* noop */ }
+    void getSessionId();
     setStage("flow");
     setProgram(undefined);
     setEntryResult(undefined);
