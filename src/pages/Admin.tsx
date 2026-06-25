@@ -109,7 +109,7 @@ export default function Admin() {
 
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
-    const headers = ["created_at","name","email","whatsapp","recommended_profile","recommended_program"];
+    const headers = ["created_at","name","email","whatsapp","recommended_profile","o_que_quer","recommended_program"];
     const escape = (v: string | null) => {
       const s = (v ?? "").replace(/"/g, '""');
       return /[",\n]/.test(s) ? `"${s}"` : s;
@@ -118,7 +118,7 @@ export default function Admin() {
       headers.join(","),
       ...stats.leads.map((l) => [
         l.created_at, l.name, l.email, l.whatsapp,
-        l.recommended_profile, l.recommended_program,
+        l.recommended_profile, describeIntent(l), l.recommended_program,
       ].map(escape).join(",")),
     ].join("\n");
     const blob = new Blob([rows], { type: "text/csv;charset=utf-8" });
