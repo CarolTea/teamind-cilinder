@@ -282,7 +282,8 @@ export default function Admin() {
                         <th className="py-2 pr-3">Email</th>
                         <th className="py-2 pr-3">WhatsApp</th>
                         <th className="py-2 pr-3">Perfil</th>
-                        <th className="py-2">Programa</th>
+                        <th className="py-2 pr-3">O que quer</th>
+                        <th className="py-2">Recomendado</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -295,6 +296,7 @@ export default function Admin() {
                           <td className="py-2 pr-3">{l.email}</td>
                           <td className="py-2 pr-3">{l.whatsapp ?? "—"}</td>
                           <td className="py-2 pr-3">{l.recommended_profile ?? "—"}</td>
+                          <td className="py-2 pr-3">{describeIntent(l)}</td>
                           <td className="py-2">{l.recommended_program ?? "—"}</td>
                         </tr>
                       ))}
