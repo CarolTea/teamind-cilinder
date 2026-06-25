@@ -14,6 +14,7 @@ interface Lead {
   whatsapp: string | null;
   recommended_profile: string | null;
   recommended_program: string | null;
+  answers: Record<string, unknown> | null;
   created_at: string;
 }
 interface Stats {
@@ -22,6 +23,34 @@ interface Stats {
   funnel: FunnelStep[];
   answer_distribution: AnswerDist[];
   leads: Lead[];
+}
+
+// Tradução dos códigos internos para texto legível
+const INTENT_LABELS: Record<string, string> = {
+  // s2a — profissionais
+  prof_aprofundar: "Aprofundar / Especialização",
+  prof_crescer: "Crescer o negócio",
+  prof_formacao: "Nova formação (Sommelier/Blender)",
+  prof_ferramentas: "Ferramentas de IA",
+  // s2 — estudantes
+  estud_profissao: "Atuar profissionalmente com chá",
+  estud_produto: "Criar marca/linha de chás",
+  estud_negocio: "Construir negócio estruturado",
+  // s2 — iniciantes
+  inic_profissao: "Profissão (atuar com chá)",
+  inic_produto: "Criar produto / marca autoral",
+  inic_negocio: "Negócio estruturado (espaço/loja)",
+  // s1
+  profissional: "Profissional do chá",
+  estudando: "Estudando chá",
+  iniciante: "Ainda não é da área",
+};
+
+function describeIntent(lead: Lead): string {
+  const a = (lead.answers ?? {}) as Record<string, string>;
+  const key = a.s2a || a.s2 || a.s1;
+  if (!key) return "—";
+  return INTENT_LABELS[key] ?? key;
 }
 
 const STEP_LABELS: Record<string, string> = {
@@ -80,7 +109,7 @@ export default function Admin() {
 
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
-    const headers = ["created_at","name","email","whatsapp","recommended_profile","recommended_program"];
+    const headers = ["created_at","name","email","whatsapp","recommended_profile","o_que_quer","recommended_program"];
     const escape = (v: string | null) => {
       const s = (v ?? "").replace(/"/g, '""');
       return /[",\n]/.test(s) ? `"${s}"` : s;
@@ -89,7 +118,7 @@ export default function Admin() {
       headers.join(","),
       ...stats.leads.map((l) => [
         l.created_at, l.name, l.email, l.whatsapp,
-        l.recommended_profile, l.recommended_program,
+        l.recommended_profile, describeIntent(l), l.recommended_program,
       ].map(escape).join(",")),
     ].join("\n");
     const blob = new Blob([rows], { type: "text/csv;charset=utf-8" });
@@ -253,7 +282,8 @@ export default function Admin() {
                         <th className="py-2 pr-3">Email</th>
                         <th className="py-2 pr-3">WhatsApp</th>
                         <th className="py-2 pr-3">Perfil</th>
-                        <th className="py-2">Programa</th>
+                        <th className="py-2 pr-3">O que quer</th>
+                        <th className="py-2">Recomendado</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -266,6 +296,7 @@ export default function Admin() {
                           <td className="py-2 pr-3">{l.email}</td>
                           <td className="py-2 pr-3">{l.whatsapp ?? "—"}</td>
                           <td className="py-2 pr-3">{l.recommended_profile ?? "—"}</td>
+                          <td className="py-2 pr-3">{describeIntent(l)}</td>
                           <td className="py-2">{l.recommended_program ?? "—"}</td>
                         </tr>
                       ))}
