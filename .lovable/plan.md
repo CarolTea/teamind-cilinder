@@ -1,23 +1,27 @@
-## Problema
+## Objetivo
+Mostrar, na tabela de leads do painel `/admin`, **o que cada pessoa quer** (intenção: criar negócio, fazer serviço, mudar de profissão, criar produto, especialização etc.) e **o que foi recomendado** a ela.
 
-A rota `/admin` existe no React Router (`src/App.tsx`), então funciona no preview do Lovable (que tem fallback SPA nativo). No **Netlify**, porém, ao acessar `/admin` diretamente ou recarregar a página, o servidor procura um arquivo físico `admin.html`, não encontra e devolve **404** — o roteamento client-side nunca chega a rodar.
+## O que muda
 
-## Solução
+### 1. Edge function `admin-dashboard-stats`
+- Passar a incluir `answers` (jsonb já existente em `diagnostic_leads`) no payload de cada lead.
+- Não há nova coluna no banco — os dados já estão lá.
 
-Criar o arquivo `public/_redirects` com a regra padrão do Netlify para SPAs:
+### 2. Página `/admin` (`src/pages/Admin.tsx`)
+Adicionar duas colunas novas na tabela de leads:
 
-```
-/*    /index.html   200
-```
+- **"O que quer"** — intenção principal, derivada das respostas do diagnóstico, na ordem de prioridade:
+  1. `s2a` (intenção profissional): Especialização / Crescer negócio / Nova formação / Ferramentas
+  2. `s3` (objetivo iniciante): Criar negócio / Fazer serviço / Criar produto / Mudar de profissão / Experiência sensorial
+  3. fallback: `s1` (perfil) + `s2` (estágio)
+- **"Recomendado"** — já existe (`recommended_program`), mas será mapeado para o nome legível do programa (ex.: `atuacao_cha` → "Atuação com Chá") usando o mesmo dicionário do `diagnosticEngine`.
 
-Esse arquivo é copiado automaticamente para o build (`dist/`) pelo Vite e instrui o Netlify a servir `index.html` para qualquer rota desconhecida, devolvendo status 200 (sem redirect visível). Aí o React Router assume e renderiza `/admin`, `/admin` após F5, e qualquer rota futura.
+Também adicionar essas duas colunas ao **CSV exportado**, para análise externa.
 
-## Passos
+### 3. Mapas de tradução
+Criar um pequeno dicionário no `Admin.tsx` (ou importar de `diagnosticEngine`) que traduza códigos internos (`prof_especializacao`, `obj_negocio`, `atuacao_cha`, etc.) em texto legível em português.
 
-1. Criar `public/_redirects` com a linha acima.
-2. Publicar/fazer novo deploy no Netlify (commit + push aciona o build).
-3. Testar `https://seu-dominio.netlify.app/admin` — deve carregar a tela de senha.
-
-## Observação
-
-No preview do Lovable nada muda (o fallback SPA já existia). O arquivo só tem efeito no Netlify e em outros hosts que respeitam o formato `_redirects`.
+## Fora de escopo
+- Não muda schema do banco.
+- Não muda o fluxo do diagnóstico nem o que é salvo — só a visualização no painel.
+- Funil e distribuição de respostas continuam como estão.
