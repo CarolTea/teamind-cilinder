@@ -44,6 +44,7 @@ interface LeadRow {
   whatsapp: string | null;
   recommended_profile: string | null;
   recommended_program: string | null;
+  answers: Record<string, unknown> | null;
   created_at: string;
 }
 
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
     // Leads in range
     const { data: rawLeads, error: leadErr } = await admin
       .from("diagnostic_leads")
-      .select("id,name,email,whatsapp,recommended_profile,recommended_program,created_at")
+      .select("id,name,email,whatsapp,recommended_profile,recommended_program,answers,created_at")
       .gte("created_at", from.toISOString())
       .lte("created_at", to.toISOString())
       .order("created_at", { ascending: false })
