@@ -188,7 +188,7 @@ export default function Admin() {
                     return (
                       <div key={s.step}>
                         <div className="flex items-baseline justify-between text-sm">
-                          <span className="font-medium">{STEP_LABELS[s.step] ?? s.step}</span>
+                          <span className="font-medium">{labelForStep(s.step)}</span>
                           <span className="text-muted-foreground">
                             {s.reached} sessões · {s.pct}%
                             {idx > 0 && drop > 0 && (
