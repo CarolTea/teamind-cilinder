@@ -77,11 +77,16 @@ export default function Admin() {
     }
   };
 
+  const describeClicks = (l: Lead) =>
+    l.clicks && l.clicks.length
+      ? l.clicks.map((c) => labelForProgram(c)).join(" • ")
+      : "Não clicou";
+
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
     const headers = [
       "data","nome","email","whatsapp","perfil","o_que_quer","situacao_atual",
-      "nivel_de_dedicacao","pode_investir","recomendado",
+      "nivel_de_dedicacao","pode_investir","recomendado","clicou","no_que_clicou",
     ];
     const escape = (v: string | null) => {
       const s = (v ?? "").replace(/"/g, '""');
@@ -98,6 +103,8 @@ export default function Admin() {
         describeCommitment(l.answers),
         labelForInvestment(l.answers),
         labelForProgram(l.recommended_program),
+        l.clicks && l.clicks.length ? "Sim" : "Não",
+        l.clicks && l.clicks.length ? l.clicks.map((c) => labelForProgram(c)).join(" | ") : "",
       ].map(escape).join(",")),
     ].join("\n");
 
