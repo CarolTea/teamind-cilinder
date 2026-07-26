@@ -45,6 +45,8 @@ interface LeadRow {
   recommended_profile: string | null;
   recommended_program: string | null;
   answers: Record<string, unknown> | null;
+  session_id?: string | null;
+  clicks?: string[];
   created_at: string;
 }
 
