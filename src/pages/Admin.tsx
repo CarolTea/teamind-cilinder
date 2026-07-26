@@ -78,7 +78,10 @@ export default function Admin() {
 
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
-    const headers = ["created_at","name","email","whatsapp","recommended_profile","o_que_quer","recommended_program"];
+    const headers = [
+      "data","nome","email","whatsapp","perfil","o_que_quer","situacao_atual",
+      "nivel_de_dedicacao","pode_investir","recomendado",
+    ];
     const escape = (v: string | null) => {
       const s = (v ?? "").replace(/"/g, '""');
       return /[",\n]/.test(s) ? `"${s}"` : s;
@@ -86,10 +89,17 @@ export default function Admin() {
     const rows = [
       headers.join(","),
       ...stats.leads.map((l) => [
-        l.created_at, l.name, l.email, l.whatsapp,
-        l.recommended_profile, describeIntent(l), l.recommended_program,
+        new Date(l.created_at).toLocaleDateString("pt-BR"),
+        l.name, l.email, l.whatsapp,
+        labelForProfile(l.recommended_profile ?? (l.answers as Record<string, string> | null)?.s1 ?? null),
+        describeIntent(l.answers),
+        describeSituation(l.answers),
+        describeCommitment(l.answers),
+        labelForInvestment(l.answers),
+        labelForProgram(l.recommended_program),
       ].map(escape).join(",")),
     ].join("\n");
+
     const blob = new Blob([rows], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
