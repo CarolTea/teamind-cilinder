@@ -56,6 +56,7 @@ export type Database = {
           name: string
           recommended_profile: string | null
           recommended_program: string | null
+          session_id: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -66,6 +67,7 @@ export type Database = {
           name: string
           recommended_profile?: string | null
           recommended_program?: string | null
+          session_id?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -76,6 +78,7 @@ export type Database = {
           name?: string
           recommended_profile?: string | null
           recommended_program?: string | null
+          session_id?: string | null
           whatsapp?: string | null
         }
         Relationships: []
