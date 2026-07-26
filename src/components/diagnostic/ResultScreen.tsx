@@ -412,6 +412,7 @@ function EntryResultView({ entry, onRestart }: { entry: EntryResult; onRestart: 
                   href={card.link}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent("cta_click", { step_id: "result", answer: card.name })}
                   className="rounded-sm border border-accent/40 px-4 py-2 font-body text-xs font-medium uppercase tracking-[0.1em] text-foreground transition-all hover:bg-foreground hover:text-background"
                 >
                   {card.cta}
