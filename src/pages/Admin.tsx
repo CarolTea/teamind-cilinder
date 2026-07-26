@@ -217,7 +217,7 @@ export default function Admin() {
                     return (
                       <div key={d.step}>
                         <div className="mb-2 text-sm font-medium">
-                          {STEP_LABELS[d.step] ?? d.step}
+                          {labelForStep(d.step)}
                         </div>
                         <div className="space-y-1">
                           {d.answers.map((a) => {
@@ -225,7 +225,8 @@ export default function Admin() {
                             return (
                               <div key={a.answer}>
                                 <div className="flex justify-between text-xs text-muted-foreground">
-                                  <span>{a.answer}</span>
+                                  <span>{labelForAnswerList(d.step, a.answer)}</span>
+
                                   <span>{a.count} · {pct.toFixed(0)}%</span>
                                 </div>
                                 <div className="h-1.5 w-full overflow-hidden rounded bg-muted">
