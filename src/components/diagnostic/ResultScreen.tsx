@@ -294,6 +294,7 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
                     disabled={!target}
                     onClick={() => {
                       if (target) {
+                        trackEvent("cta_click", { step_id: "result_secondary", answer: item.name });
                         setProgram(target);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }
