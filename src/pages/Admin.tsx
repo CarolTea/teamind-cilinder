@@ -263,23 +263,35 @@ export default function Admin() {
                         <th className="py-2 pr-3">WhatsApp</th>
                         <th className="py-2 pr-3">Perfil</th>
                         <th className="py-2 pr-3">O que quer</th>
+                        <th className="py-2 pr-3">Situação atual</th>
+                        <th className="py-2 pr-3">Dedicação</th>
+                        <th className="py-2 pr-3">Pode investir</th>
                         <th className="py-2">Recomendado</th>
                       </tr>
                     </thead>
                     <tbody>
                       {stats.leads.map((l) => (
-                        <tr key={l.id} className="border-b border-border/50">
+                        <tr key={l.id} className="border-b border-border/50 align-top">
                           <td className="py-2 pr-3 text-muted-foreground">
                             {new Date(l.created_at).toLocaleDateString("pt-BR")}
                           </td>
                           <td className="py-2 pr-3">{l.name}</td>
                           <td className="py-2 pr-3">{l.email}</td>
                           <td className="py-2 pr-3">{l.whatsapp ?? "—"}</td>
-                          <td className="py-2 pr-3">{l.recommended_profile ?? "—"}</td>
-                          <td className="py-2 pr-3">{describeIntent(l)}</td>
-                          <td className="py-2">{l.recommended_program ?? "—"}</td>
+                          <td className="py-2 pr-3">
+                            {labelForProfile(
+                              l.recommended_profile ??
+                                ((l.answers as Record<string, string> | null)?.s1 ?? null),
+                            )}
+                          </td>
+                          <td className="py-2 pr-3">{describeIntent(l.answers)}</td>
+                          <td className="py-2 pr-3">{describeSituation(l.answers)}</td>
+                          <td className="py-2 pr-3">{describeCommitment(l.answers)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">{labelForInvestment(l.answers)}</td>
+                          <td className="py-2">{labelForProgram(l.recommended_program)}</td>
                         </tr>
                       ))}
+
                     </tbody>
                   </table>
                 </div>
