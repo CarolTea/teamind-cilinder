@@ -167,14 +167,17 @@ Deno.serve(async (req) => {
     // Leads in range
     const { data: rawLeads, error: leadErr } = await admin
       .from("diagnostic_leads")
-      .select("id,name,email,whatsapp,recommended_profile,recommended_program,answers,created_at")
+      .select("id,name,email,whatsapp,recommended_profile,recommended_program,answers,session_id,created_at")
       .gte("created_at", from.toISOString())
       .lte("created_at", to.toISOString())
       .order("created_at", { ascending: false })
       .limit(2000);
 
     if (leadErr) throw leadErr;
-    const leads = (rawLeads ?? []) as LeadRow[];
+    const leads = ((rawLeads ?? []) as LeadRow[]).map((l) => ({
+      ...l,
+      clicks: l.session_id ? (clicksBySession.get(l.session_id) ?? []) : [],
+    }));
 
     const totalLeads = leads.length;
     const overallConversion = totalSessions > 0
