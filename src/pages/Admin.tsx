@@ -4,6 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import {
+  labelForStep,
+  labelForAnswerList,
+  labelForInvestment,
+  labelForProgram,
+  labelForProfile,
+  describeIntent,
+  describeSituation,
+  describeCommitment,
+} from "@/lib/answerLabels";
+
 
 interface FunnelStep { step: string; reached: number; pct: number }
 interface AnswerDist { step: string; answers: { answer: string; count: number }[] }
