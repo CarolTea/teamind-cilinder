@@ -26,6 +26,7 @@ interface Lead {
   recommended_profile: string | null;
   recommended_program: string | null;
   answers: Record<string, unknown> | null;
+  clicks?: string[] | null;
   created_at: string;
 }
 interface Stats {
