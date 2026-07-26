@@ -274,7 +274,8 @@ export default function Admin() {
                         <th className="py-2 pr-3">Situação atual</th>
                         <th className="py-2 pr-3">Dedicação</th>
                         <th className="py-2 pr-3">Pode investir</th>
-                        <th className="py-2">Recomendado</th>
+                        <th className="py-2 pr-3">Recomendado</th>
+                        <th className="py-2">Clicou / no quê</th>
                       </tr>
                     </thead>
                     <tbody>
