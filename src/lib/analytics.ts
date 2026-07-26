@@ -28,7 +28,8 @@ export type DiagnosticEventType =
   | "step_answered"
   | "lead_submitted"
   | "result_viewed"
-  | "restart";
+  | "restart"
+  | "cta_click";
 
 interface TrackOptions {
   step_id?: string | null;
