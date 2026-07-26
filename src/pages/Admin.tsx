@@ -25,53 +25,11 @@ interface Stats {
   leads: Lead[];
 }
 
-// Tradução dos códigos internos para texto legível
-const INTENT_LABELS: Record<string, string> = {
-  // s2a — profissionais
-  prof_aprofundar: "Aprofundar / Especialização",
-  prof_crescer: "Crescer o negócio",
-  prof_formacao: "Nova formação (Sommelier/Blender)",
-  prof_ferramentas: "Ferramentas de IA",
-  // s2 — estudantes
-  estud_profissao: "Atuar profissionalmente com chá",
-  estud_produto: "Criar marca/linha de chás",
-  estud_negocio: "Construir negócio estruturado",
-  // s2 — iniciantes
-  inic_profissao: "Profissão (atuar com chá)",
-  inic_produto: "Criar produto / marca autoral",
-  inic_negocio: "Negócio estruturado (espaço/loja)",
-  // s1
-  profissional: "Profissional do chá",
-  estudando: "Estudando chá",
-  iniciante: "Ainda não é da área",
-};
-
-function describeIntent(lead: Lead): string {
-  const a = (lead.answers ?? {}) as Record<string, string>;
-  const key = a.s2a || a.s2 || a.s1;
-  if (!key) return "—";
-  return INTENT_LABELS[key] ?? key;
-}
-
-const STEP_LABELS: Record<string, string> = {
-  welcome: "Tela inicial",
-  s1: "S1 — Perfil",
-  s2: "S2 — Estágio",
-  s3: "S3 — Objetivo",
-  s3b_0: "S3b — Sub-pergunta 1",
-  s3b_1: "S3b — Sub-pergunta 2",
-  s3b_2: "S3b — Sub-pergunta 3",
-  s4: "S4 — Compromisso",
-  s4a: "S4a — Tela informativa",
-  s4b: "S4b — Investimento",
-  lead: "Formulário (lead)",
-  result: "Tela de resultado",
-};
-
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 function daysAgoISO(d: number) {
   return new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10);
 }
+
 
 export default function Admin() {
   const [password, setPassword] = useState("");
