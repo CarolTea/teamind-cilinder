@@ -297,7 +297,10 @@ export default function Admin() {
                           <td className="py-2 pr-3">{describeSituation(l.answers)}</td>
                           <td className="py-2 pr-3">{describeCommitment(l.answers)}</td>
                           <td className="py-2 pr-3 whitespace-nowrap">{labelForInvestment(l.answers)}</td>
-                          <td className="py-2">{labelForProgram(l.recommended_program)}</td>
+                          <td className="py-2 pr-3">{labelForProgram(l.recommended_program)}</td>
+                          <td className={`py-2 ${l.clicks?.length ? "text-foreground" : "text-muted-foreground"}`}>
+                            {describeClicks(l)}
+                          </td>
                         </tr>
                       ))}
 
