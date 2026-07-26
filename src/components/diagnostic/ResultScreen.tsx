@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { isDualResult, programs, type ProgramData, type ProgramResult, type EntryResult } from "@/lib/diagnosticEngine";
+import { trackEvent } from "@/lib/analytics";
 
 function findProgramBySlug(slug?: string): ProgramData | undefined {
   if (!slug) return undefined;
