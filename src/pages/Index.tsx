@@ -55,6 +55,7 @@ const Index = () => {
             name,
             email,
             whatsapp,
+            session_id: getSessionId(),
             answers: ({
               ...diagnosticState?.answers,
               subAnswers: diagnosticState?.subAnswers,

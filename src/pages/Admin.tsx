@@ -26,6 +26,7 @@ interface Lead {
   recommended_profile: string | null;
   recommended_program: string | null;
   answers: Record<string, unknown> | null;
+  clicks?: string[] | null;
   created_at: string;
 }
 interface Stats {
@@ -76,11 +77,16 @@ export default function Admin() {
     }
   };
 
+  const describeClicks = (l: Lead) =>
+    l.clicks && l.clicks.length
+      ? l.clicks.map((c) => labelForProgram(c)).join(" • ")
+      : "Não clicou";
+
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
     const headers = [
       "data","nome","email","whatsapp","perfil","o_que_quer","situacao_atual",
-      "nivel_de_dedicacao","pode_investir","recomendado",
+      "nivel_de_dedicacao","pode_investir","recomendado","clicou","no_que_clicou",
     ];
     const escape = (v: string | null) => {
       const s = (v ?? "").replace(/"/g, '""');
@@ -97,6 +103,8 @@ export default function Admin() {
         describeCommitment(l.answers),
         labelForInvestment(l.answers),
         labelForProgram(l.recommended_program),
+        l.clicks && l.clicks.length ? "Sim" : "Não",
+        l.clicks && l.clicks.length ? l.clicks.map((c) => labelForProgram(c)).join(" | ") : "",
       ].map(escape).join(",")),
     ].join("\n");
 
@@ -266,7 +274,8 @@ export default function Admin() {
                         <th className="py-2 pr-3">Situação atual</th>
                         <th className="py-2 pr-3">Dedicação</th>
                         <th className="py-2 pr-3">Pode investir</th>
-                        <th className="py-2">Recomendado</th>
+                        <th className="py-2 pr-3">Recomendado</th>
+                        <th className="py-2">Clicou / no quê</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -288,7 +297,10 @@ export default function Admin() {
                           <td className="py-2 pr-3">{describeSituation(l.answers)}</td>
                           <td className="py-2 pr-3">{describeCommitment(l.answers)}</td>
                           <td className="py-2 pr-3 whitespace-nowrap">{labelForInvestment(l.answers)}</td>
-                          <td className="py-2">{labelForProgram(l.recommended_program)}</td>
+                          <td className="py-2 pr-3">{labelForProgram(l.recommended_program)}</td>
+                          <td className={`py-2 ${l.clicks?.length ? "text-foreground" : "text-muted-foreground"}`}>
+                            {describeClicks(l)}
+                          </td>
                         </tr>
                       ))}
 

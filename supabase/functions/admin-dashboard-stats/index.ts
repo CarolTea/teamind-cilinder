@@ -45,6 +45,8 @@ interface LeadRow {
   recommended_profile: string | null;
   recommended_program: string | null;
   answers: Record<string, unknown> | null;
+  session_id?: string | null;
+  clicks?: string[];
   created_at: string;
 }
 
@@ -100,12 +102,19 @@ Deno.serve(async (req) => {
     const stepViews = new Map<string, Set<string>>();
     // answer distribution per step (step_answered events)
     const answersByStep = new Map<string, Map<string, number>>();
+    // CTA clicks per session (ordered, de-duplicated)
+    const clicksBySession = new Map<string, string[]>();
 
     for (const e of events) {
       sessions.add(e.session_id);
       if (e.event_type === "step_viewed" && e.step_id) {
         if (!stepViews.has(e.step_id)) stepViews.set(e.step_id, new Set());
         stepViews.get(e.step_id)!.add(e.session_id);
+      }
+      if (e.event_type === "cta_click" && e.answer) {
+        const list = clicksBySession.get(e.session_id) ?? [];
+        if (!list.includes(e.answer)) list.push(e.answer);
+        clicksBySession.set(e.session_id, list);
       }
       if (e.event_type === "step_answered" && e.step_id && e.answer != null) {
         if (!answersByStep.has(e.step_id)) answersByStep.set(e.step_id, new Map());
@@ -158,14 +167,17 @@ Deno.serve(async (req) => {
     // Leads in range
     const { data: rawLeads, error: leadErr } = await admin
       .from("diagnostic_leads")
-      .select("id,name,email,whatsapp,recommended_profile,recommended_program,answers,created_at")
+      .select("id,name,email,whatsapp,recommended_profile,recommended_program,answers,session_id,created_at")
       .gte("created_at", from.toISOString())
       .lte("created_at", to.toISOString())
       .order("created_at", { ascending: false })
       .limit(2000);
 
     if (leadErr) throw leadErr;
-    const leads = (rawLeads ?? []) as LeadRow[];
+    const leads = ((rawLeads ?? []) as LeadRow[]).map((l) => ({
+      ...l,
+      clicks: l.session_id ? (clicksBySession.get(l.session_id) ?? []) : [],
+    }));
 
     const totalLeads = leads.length;
     const overallConversion = totalSessions > 0
