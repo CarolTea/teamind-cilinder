@@ -4,6 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import {
+  labelForStep,
+  labelForAnswerList,
+  labelForInvestment,
+  labelForProgram,
+  labelForProfile,
+  describeIntent,
+  describeSituation,
+  describeCommitment,
+} from "@/lib/answerLabels";
+
 
 interface FunnelStep { step: string; reached: number; pct: number }
 interface AnswerDist { step: string; answers: { answer: string; count: number }[] }
@@ -25,53 +36,11 @@ interface Stats {
   leads: Lead[];
 }
 
-// Tradução dos códigos internos para texto legível
-const INTENT_LABELS: Record<string, string> = {
-  // s2a — profissionais
-  prof_aprofundar: "Aprofundar / Especialização",
-  prof_crescer: "Crescer o negócio",
-  prof_formacao: "Nova formação (Sommelier/Blender)",
-  prof_ferramentas: "Ferramentas de IA",
-  // s2 — estudantes
-  estud_profissao: "Atuar profissionalmente com chá",
-  estud_produto: "Criar marca/linha de chás",
-  estud_negocio: "Construir negócio estruturado",
-  // s2 — iniciantes
-  inic_profissao: "Profissão (atuar com chá)",
-  inic_produto: "Criar produto / marca autoral",
-  inic_negocio: "Negócio estruturado (espaço/loja)",
-  // s1
-  profissional: "Profissional do chá",
-  estudando: "Estudando chá",
-  iniciante: "Ainda não é da área",
-};
-
-function describeIntent(lead: Lead): string {
-  const a = (lead.answers ?? {}) as Record<string, string>;
-  const key = a.s2a || a.s2 || a.s1;
-  if (!key) return "—";
-  return INTENT_LABELS[key] ?? key;
-}
-
-const STEP_LABELS: Record<string, string> = {
-  welcome: "Tela inicial",
-  s1: "S1 — Perfil",
-  s2: "S2 — Estágio",
-  s3: "S3 — Objetivo",
-  s3b_0: "S3b — Sub-pergunta 1",
-  s3b_1: "S3b — Sub-pergunta 2",
-  s3b_2: "S3b — Sub-pergunta 3",
-  s4: "S4 — Compromisso",
-  s4a: "S4a — Tela informativa",
-  s4b: "S4b — Investimento",
-  lead: "Formulário (lead)",
-  result: "Tela de resultado",
-};
-
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 function daysAgoISO(d: number) {
   return new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10);
 }
+
 
 export default function Admin() {
   const [password, setPassword] = useState("");
@@ -109,7 +78,10 @@ export default function Admin() {
 
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
-    const headers = ["created_at","name","email","whatsapp","recommended_profile","o_que_quer","recommended_program"];
+    const headers = [
+      "data","nome","email","whatsapp","perfil","o_que_quer","situacao_atual",
+      "nivel_de_dedicacao","pode_investir","recomendado",
+    ];
     const escape = (v: string | null) => {
       const s = (v ?? "").replace(/"/g, '""');
       return /[",\n]/.test(s) ? `"${s}"` : s;
@@ -117,10 +89,17 @@ export default function Admin() {
     const rows = [
       headers.join(","),
       ...stats.leads.map((l) => [
-        l.created_at, l.name, l.email, l.whatsapp,
-        l.recommended_profile, describeIntent(l), l.recommended_program,
+        new Date(l.created_at).toLocaleDateString("pt-BR"),
+        l.name, l.email, l.whatsapp,
+        labelForProfile(l.recommended_profile ?? (l.answers as Record<string, string> | null)?.s1 ?? null),
+        describeIntent(l.answers),
+        describeSituation(l.answers),
+        describeCommitment(l.answers),
+        labelForInvestment(l.answers),
+        labelForProgram(l.recommended_program),
       ].map(escape).join(",")),
     ].join("\n");
+
     const blob = new Blob([rows], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -134,7 +113,7 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background px-6 py-10">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-7xl">
         <h1 className="mb-2 font-display text-3xl font-light text-foreground">
           Painel do diagnóstico
         </h1>
@@ -209,7 +188,7 @@ export default function Admin() {
                     return (
                       <div key={s.step}>
                         <div className="flex items-baseline justify-between text-sm">
-                          <span className="font-medium">{STEP_LABELS[s.step] ?? s.step}</span>
+                          <span className="font-medium">{labelForStep(s.step)}</span>
                           <span className="text-muted-foreground">
                             {s.reached} sessões · {s.pct}%
                             {idx > 0 && drop > 0 && (
@@ -238,7 +217,7 @@ export default function Admin() {
                     return (
                       <div key={d.step}>
                         <div className="mb-2 text-sm font-medium">
-                          {STEP_LABELS[d.step] ?? d.step}
+                          {labelForStep(d.step)}
                         </div>
                         <div className="space-y-1">
                           {d.answers.map((a) => {
@@ -246,7 +225,8 @@ export default function Admin() {
                             return (
                               <div key={a.answer}>
                                 <div className="flex justify-between text-xs text-muted-foreground">
-                                  <span>{a.answer}</span>
+                                  <span>{labelForAnswerList(d.step, a.answer)}</span>
+
                                   <span>{a.count} · {pct.toFixed(0)}%</span>
                                 </div>
                                 <div className="h-1.5 w-full overflow-hidden rounded bg-muted">
@@ -283,23 +263,35 @@ export default function Admin() {
                         <th className="py-2 pr-3">WhatsApp</th>
                         <th className="py-2 pr-3">Perfil</th>
                         <th className="py-2 pr-3">O que quer</th>
+                        <th className="py-2 pr-3">Situação atual</th>
+                        <th className="py-2 pr-3">Dedicação</th>
+                        <th className="py-2 pr-3">Pode investir</th>
                         <th className="py-2">Recomendado</th>
                       </tr>
                     </thead>
                     <tbody>
                       {stats.leads.map((l) => (
-                        <tr key={l.id} className="border-b border-border/50">
+                        <tr key={l.id} className="border-b border-border/50 align-top">
                           <td className="py-2 pr-3 text-muted-foreground">
                             {new Date(l.created_at).toLocaleDateString("pt-BR")}
                           </td>
                           <td className="py-2 pr-3">{l.name}</td>
                           <td className="py-2 pr-3">{l.email}</td>
                           <td className="py-2 pr-3">{l.whatsapp ?? "—"}</td>
-                          <td className="py-2 pr-3">{l.recommended_profile ?? "—"}</td>
-                          <td className="py-2 pr-3">{describeIntent(l)}</td>
-                          <td className="py-2">{l.recommended_program ?? "—"}</td>
+                          <td className="py-2 pr-3">
+                            {labelForProfile(
+                              l.recommended_profile ??
+                                ((l.answers as Record<string, string> | null)?.s1 ?? null),
+                            )}
+                          </td>
+                          <td className="py-2 pr-3">{describeIntent(l.answers)}</td>
+                          <td className="py-2 pr-3">{describeSituation(l.answers)}</td>
+                          <td className="py-2 pr-3">{describeCommitment(l.answers)}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">{labelForInvestment(l.answers)}</td>
+                          <td className="py-2">{labelForProgram(l.recommended_program)}</td>
                         </tr>
                       ))}
+
                     </tbody>
                   </table>
                 </div>
