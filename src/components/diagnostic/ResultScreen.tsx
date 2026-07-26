@@ -213,7 +213,13 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
               const showWhatsapp = parsePriceValue(program.price) >= 4000 || program.price === "Consulte";
               const ctaClass = "inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent";
               const CtaEl = program.link ? (
-                <a href={program.link} target="_blank" rel="noopener noreferrer" className={ctaClass}>
+                <a
+                  href={program.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={ctaClass}
+                  onClick={() => trackEvent("cta_click", { step_id: "result", answer: program.program })}
+                >
                   {program.cta}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
@@ -231,6 +237,7 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
                       href="https://wa.me/5521981126981"
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackEvent("cta_click", { step_id: "result", answer: `WhatsApp (${program.program})` })}
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#25D366] px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-white transition-all hover:-translate-y-px hover:bg-[#1ebe5d]"
                     >
                       <MessageCircle className="h-4 w-4" />
@@ -240,7 +247,13 @@ function ProgramResultView({ program: initialProgram, onRestart, hideRestart }: 
                 );
               }
               return program.link ? (
-                <a href={program.link} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent">
+                <a
+                  href={program.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cta_click", { step_id: "result", answer: program.program })}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-foreground px-7 py-3.5 font-body text-[13px] font-medium uppercase tracking-[0.1em] text-background transition-all hover:-translate-y-px hover:bg-accent"
+                >
                   {program.cta}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
