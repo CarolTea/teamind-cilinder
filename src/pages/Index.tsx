@@ -11,6 +11,7 @@ import {
   type EntryResult,
   type DiagnosticState,
 } from "@/lib/diagnosticEngine";
+import { buildLeadTrail, buildLeadResult } from "@/lib/leadTrail";
 import type { Json } from "@/integrations/supabase/types";
 
 type Stage = "flow" | "lead" | "result";
@@ -59,6 +60,8 @@ const Index = () => {
             answers: ({
               ...diagnosticState?.answers,
               subAnswers: diagnosticState?.subAnswers,
+              trilha_respostas: diagnosticState ? buildLeadTrail(diagnosticState) : [],
+              diagnostico_entregue: buildLeadResult(program, entryResult),
             }) as unknown as Json,
             recommended_profile: recommendedProfile,
             recommended_program: recommended,

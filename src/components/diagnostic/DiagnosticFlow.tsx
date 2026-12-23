@@ -7,7 +7,6 @@ import {
   getNextScreen,
   getProgress,
   getInsightForS3,
-  getInvestmentRange,
   getCommitmentEmoji,
   getProgram,
   buildEntryResult,
@@ -55,12 +54,20 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
     const { nextScreen, answerKey } = getNextScreen(state.currentScreen, value, state);
     trackEvent("step_answered", { step_id: state.currentScreen, answer: value });
 
+    const resetSub = ["s1", "study_track", "s2a", "s2b", "s2c", "s3"].includes(state.currentScreen);
+    const answers = { ...state.answers };
+    if (resetSub) {
+      const order = ["s1", "formacao_em_andamento", "s2", "s3", "s4", "inv"];
+      for (const key of order.slice(order.indexOf(answerKey) + 1)) delete answers[key];
+    }
+    if (answerKey !== "__skip__") answers[answerKey] = value;
     const newState: DiagnosticState = {
       ...state,
+      subAnswers: resetSub ? {} : state.subAnswers,
       history: [...state.history, state.currentScreen],
-      answers: answerKey === "__skip__" ? state.answers : { ...state.answers, [answerKey]: value },
+      answers,
       currentScreen: nextScreen,
-      subIndex: nextScreen === "s3b" ? 0 : 0,
+      subIndex: 0,
     };
 
     if (nextScreen === "s5") {
@@ -82,17 +89,8 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
   }, [state, onResult, onEntryResult]);
 
   const handleContinue = useCallback(() => {
-    const { nextScreen } = getNextScreen(state.currentScreen, "", state);
-    const newState: DiagnosticState = {
-      ...state,
-      history: [...state.history, state.currentScreen],
-      currentScreen: nextScreen,
-      subIndex: 0,
-    };
-    setState(newState);
-    setAnimKey((k) => k + 1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [state]);
+    handleChoice("");
+  }, [handleChoice]);
 
   const handleSubAnswer = useCallback((value: string | string[]) => {
     const subs = getSubQuestions(state);
@@ -121,7 +119,7 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
         ...state,
         history: [...state.history, state.currentScreen],
         subAnswers: newSubAnswers,
-        currentScreen: "s4",
+        currentScreen: getNextScreen("s3b", "", state).nextScreen,
         subIndex: 0,
       };
       setState(newState);
@@ -161,8 +159,10 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
   }, [state]);
 
   const toggleMultiSelect = (key: string) => {
+    const exclusive = screen?.subQuestion?.exclusiveKey;
     setMultiSelected((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+      prev.includes(key) ? prev.filter((k) => k !== key)
+        : key === exclusive ? [key] : [...prev.filter(k => k !== exclusive), key]
     );
   };
 
@@ -336,7 +336,12 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
                           }`}>
                             {isSelected && <Check className="h-3 w-3" />}
                           </span>
-                          <span className="text-[14px] font-medium text-foreground">{opt.label}</span>
+                          {opt.desc ? (
+                        <span className="block">
+                          <strong className="block text-[14px] font-semibold text-foreground">{opt.label}</strong>
+                          <span className="mt-1 block text-[13px] font-normal leading-relaxed text-muted-foreground">{opt.desc}</span>
+                        </span>
+                      ) : <span className="text-[14px] font-medium text-foreground">{opt.label}</span>}
                         </button>
                       );
                     })}
@@ -358,7 +363,12 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
                       className="group relative flex w-full items-center gap-4 overflow-hidden rounded-sm border border-border bg-card px-[22px] py-[16px] text-left transition-all hover:translate-x-1 hover:border-accent/40"
                     >
                       <span className="absolute bottom-0 left-0 top-0 w-0 bg-accent transition-all group-hover:w-[3px]" />
-                      <span className="text-[14px] font-medium text-foreground">{opt.label}</span>
+                      {opt.desc ? (
+                        <span className="block">
+                          <strong className="block text-[14px] font-semibold text-foreground">{opt.label}</strong>
+                          <span className="mt-1 block text-[13px] font-normal leading-relaxed text-muted-foreground">{opt.desc}</span>
+                        </span>
+                      ) : <span className="text-[14px] font-medium text-foreground">{opt.label}</span>}
                     </button>
                   ))
                 )}
@@ -392,12 +402,9 @@ export default function DiagnosticFlow({ onResult, onEntryResult }: DiagnosticFl
                     className="group relative flex w-full items-center gap-4 overflow-hidden rounded-sm border border-border bg-card px-[22px] py-4 text-left transition-all hover:translate-x-1 hover:border-accent/40"
                   >
                     <span className="absolute bottom-0 left-0 top-0 w-0 bg-accent transition-all group-hover:w-[3px]" />
-                    <span className="min-w-[90px] whitespace-nowrap font-display text-xl font-normal text-accent max-[480px]:min-w-[70px] max-[480px]:text-[17px]">
-                      {getInvestmentRange(opt.key)}
-                    </span>
                     <div className="flex-1">
-                      <div className="mb-[3px] text-sm font-medium text-foreground">{opt.title}</div>
-                      <div className="text-xs leading-snug text-muted-foreground">{opt.desc}</div>
+                      <div className="mb-[3px] font-display text-xl text-accent">{opt.title}</div>
+                      <div className="text-sm leading-snug text-foreground/75">{opt.desc}</div>
                     </div>
                   </button>
                 ))}

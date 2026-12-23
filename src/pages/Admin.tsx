@@ -12,8 +12,9 @@ import {
   labelForProfile,
   describeIntent,
   describeSituation,
-  describeCommitment,
+  describeFormation,
 } from "@/lib/answerLabels";
+import { readLeadTrail, formatTrail, leadResultSummary } from "@/lib/leadTrail";
 
 
 interface FunnelStep { step: string; reached: number; pct: number }
@@ -85,11 +86,13 @@ export default function Admin() {
   const exportLeadsCSV = () => {
     if (!stats?.leads.length) return;
     const headers = [
-      "data","nome","email","whatsapp","perfil","o_que_quer","situacao_atual",
-      "nivel_de_dedicacao","pode_investir","recomendado","clicou","no_que_clicou",
+      "data","nome","email","whatsapp","perfil","formacao","o_que_quer","situacao_atual",
+      "pode_investir","recomendado","perfil_indicado","ofertas_apresentadas","clicou","no_que_clicou","trilha_completa","origem_das_respostas",
     ];
     const escape = (v: string | null) => {
-      const s = (v ?? "").replace(/"/g, '""');
+      const raw = v ?? "";
+      const safe = /^[=+@\-\t\r]/.test(raw) ? "\u0027" + raw : raw;
+      const s = safe.replace(/"/g, '""');
       return /[",\n]/.test(s) ? `"${s}"` : s;
     };
     const rows = [
@@ -98,17 +101,21 @@ export default function Admin() {
         new Date(l.created_at).toLocaleDateString("pt-BR"),
         l.name, l.email, l.whatsapp,
         labelForProfile(l.recommended_profile ?? (l.answers as Record<string, string> | null)?.s1 ?? null),
+        describeFormation(l.answers),
         describeIntent(l.answers),
         describeSituation(l.answers),
-        describeCommitment(l.answers),
         labelForInvestment(l.answers),
         labelForProgram(l.recommended_program),
+        leadResultSummary(l.answers).perfil || labelForProgram(l.recommended_program),
+        leadResultSummary(l.answers).ofertas,
         l.clicks && l.clicks.length ? "Sim" : "Não",
         l.clicks && l.clicks.length ? l.clicks.map((c) => labelForProgram(c)).join(" | ") : "",
+        formatTrail(l.answers),
+        Array.isArray(l.answers?.trilha_respostas) ? "Respostas registradas na íntegra" : "Histórico: rótulos reconstruídos quando disponíveis",
       ].map(escape).join(",")),
     ].join("\n");
 
-    const blob = new Blob([rows], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", rows], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -270,9 +277,10 @@ export default function Admin() {
                         <th className="py-2 pr-3">Email</th>
                         <th className="py-2 pr-3">WhatsApp</th>
                         <th className="py-2 pr-3">Perfil</th>
+                        <th className="py-2 pr-3">Formação</th>
                         <th className="py-2 pr-3">O que quer</th>
                         <th className="py-2 pr-3">Situação atual</th>
-                        <th className="py-2 pr-3">Dedicação</th>
+                        <th className="py-2 pr-3">Trilha completa</th>
                         <th className="py-2 pr-3">Pode investir</th>
                         <th className="py-2 pr-3">Recomendado</th>
                         <th className="py-2">Clicou / no quê</th>
@@ -293,9 +301,19 @@ export default function Admin() {
                                 ((l.answers as Record<string, string> | null)?.s1 ?? null),
                             )}
                           </td>
+                          <td className="py-2 pr-3">{describeFormation(l.answers)}</td>
                           <td className="py-2 pr-3">{describeIntent(l.answers)}</td>
                           <td className="py-2 pr-3">{describeSituation(l.answers)}</td>
-                          <td className="py-2 pr-3">{describeCommitment(l.answers)}</td>
+                          <td className="py-2 pr-3">
+                            <details className="min-w-[180px]">
+                              <summary className="cursor-pointer text-accent font-semibold">Ver respostas</summary>
+                              <dl className="mt-2 w-[280px] space-y-2 text-xs">
+                                {readLeadTrail(l.answers).map((entry,i)=><div key={i}><dt className="font-semibold">{entry.question}</dt><dd className="text-muted-foreground">{entry.answer}</dd></div>)}
+                                {leadResultSummary(l.answers).perfil && <div><dt className="font-semibold">Perfil indicado</dt><dd>{leadResultSummary(l.answers).perfil}</dd></div>}
+                                {!Array.isArray(l.answers?.trilha_respostas) && <p className="text-muted-foreground">Histórico: rótulos reconstruídos quando disponíveis.</p>}
+                              </dl>
+                            </details>
+                          </td>
                           <td className="py-2 pr-3 whitespace-nowrap">{labelForInvestment(l.answers)}</td>
                           <td className="py-2 pr-3">{labelForProgram(l.recommended_program)}</td>
                           <td className={`py-2 ${l.clicks?.length ? "text-foreground" : "text-muted-foreground"}`}>

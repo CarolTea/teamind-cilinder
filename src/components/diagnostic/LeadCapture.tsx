@@ -44,8 +44,10 @@ export default function LeadCapture({ onSubmit, isLoading, errorMessage }: LeadC
         </h2>
 
         <p className="mb-8 text-center font-body text-base text-muted-foreground">
-          Preencha os dados abaixo para visualizar seu resultado.
+          Cruzamos suas respostas e seu momento profissional com mais de 13 anos de experiência da Tea Mind atendendo clientes e alunos. O resultado é um diagnóstico de inteligência de mercado para orientar seu próximo passo no chá.
         </p>
+
+        <p className="mb-4 text-center font-body text-sm text-muted-foreground">Por favor, preencha os dados abaixo para visualizar seu resultado.</p>
 
         <form
           onSubmit={handleSubmit}
@@ -98,7 +100,7 @@ export default function LeadCapture({ onSubmit, isLoading, errorMessage }: LeadC
             size="lg"
             className="w-full rounded-xl py-6 font-body text-base font-semibold"
           >
-            {isLoading ? "Enviando..." : "ENVIAR"}
+            {isLoading ? "Enviando..." : "VER MEU RESULTADO"}
           </Button>
 
           {errorMessage && (

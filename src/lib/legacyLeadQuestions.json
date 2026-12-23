@@ -1,0 +1,714 @@
+{
+  "s1": {
+    "question": "Como você se relaciona com o universo do chá hoje?",
+    "options": [
+      {
+        "key": "profissional",
+        "label": "Sou profissional do chá",
+        "desc": "Já atuo como sommelier, tea blender, especialista ou educador de chás"
+      },
+      {
+        "key": "estudando",
+        "label": "Estou estudando ou me formando",
+        "desc": "Faço ou fiz um curso de chá, mas ainda não atuo profissionalmente"
+      },
+      {
+        "key": "iniciante",
+        "label": "Ainda não sou da área",
+        "desc": "Amo chás e quero entrar nesse universo, seja como profissão, criando um projeto ou negócio"
+      }
+    ]
+  },
+  "intents": {
+    "profissional": {
+      "question": "O que você quer construir a partir daí?",
+      "options": [
+        {
+          "key": "prof_aprofundar",
+          "label": "Quero me aprofundar e me especializar",
+          "desc": "Ampliar repertório técnico e diferenciar minha presença com especializações reconhecidas"
+        },
+        {
+          "key": "prof_crescer",
+          "label": "Quero crescer ou estruturar meu negócio",
+          "desc": "Já tenho algo rodando e preciso de estratégia, organização e direção comercial"
+        },
+        {
+          "key": "prof_formacao",
+          "label": "Quero fazer outra formação completa",
+          "desc": "Tornar-me Sommelier ou Tea Blender com formação profissionalizante de mercado"
+        },
+        {
+          "key": "prof_ferramentas",
+          "label": "Quero ferramentas de IA para o meu dia a dia",
+          "desc": "IAs aplicadas ao chá: análise sensorial, formulação de blends, estratégia de negócio"
+        }
+      ]
+    },
+    "estudando": {
+      "question": "Qual é a sua principal intenção com o chá?",
+      "options": [
+        {
+          "key": "estud_profissao",
+          "label": "Quero atuar como profissional do chá",
+          "desc": "Criar experiências, oferecer serviços, preparar chás, integrar ao meu trabalho atual"
+        },
+        {
+          "key": "estud_produto",
+          "label": "Quero criar minha própria marca ou produto autoral",
+          "desc": "Desenvolver blends, ter uma linha, empreender no mercado de chá"
+        },
+        {
+          "key": "estud_negocio",
+          "label": "Quero construir um negócio de chá do zero",
+          "desc": "Ainda sem clareza do formato, mas sei que quero empreender"
+        }
+      ]
+    },
+    "iniciante": {
+      "question": "Como você imagina sua relação com o chá daqui a um ano?",
+      "options": [
+        {
+          "key": "inic_profissao",
+          "label": "Como minha principal profissão ou segunda",
+          "desc": "Atender clientes, fazer workshops, falar de chás, vender e/ou integrar ao que já faço"
+        },
+        {
+          "key": "inic_produto",
+          "label": "Tendo minha própria linha ou marca de chás autoral",
+          "desc": "Criar e vender meus produtos, ter marca própria, empreender"
+        },
+        {
+          "key": "inic_negocio",
+          "label": "Com um negócio estruturado em chá",
+          "desc": "Uma empresa, um espaço, casa de chá, loja, um projeto de maior escala"
+        }
+      ]
+    }
+  },
+  "situations": {
+    "prof_aprofundar": {
+      "question": "Em qual frente de aprofundamento você quer investir?",
+      "options": [
+        {
+          "key": "esp_eventos",
+          "label": "Eventos com Chá",
+          "desc": "Estruturar experiências, workshops, brunches e jantares com padrão profissional"
+        },
+        {
+          "key": "esp_harm",
+          "label": "Harmonização com Chás",
+          "desc": "Dominar harmonização entre chás e alimentos com a técnica HARCOR"
+        },
+        {
+          "key": "esp_neuro",
+          "label": "Neurogastronomia de Chás e Ervas",
+          "desc": "1ª especialização da América Latina — ciência sensorial e Método SENSO"
+        }
+      ]
+    },
+    "prof_crescer": {
+      "question": "O que está travando o crescimento do seu negócio de chá?",
+      "options": [
+        {
+          "key": "posicionamento",
+          "label": "Quero vender online mas não consigo, as vendas são poucas",
+          "desc": "Site parado, falta clareza de comunicação e posicionamento diferenciado"
+        },
+        {
+          "key": "vendas",
+          "label": "Vendas baixas ou em consignação, não consigo crescer",
+          "desc": "Nem sempre encontro novos locais dispostos a vender meus chás"
+        },
+        {
+          "key": "estrutura",
+          "label": "Faço tudo sozinha, me falta estrutura interna",
+          "desc": "Sem processos definidos, sem equipe, tudo ainda muito informal"
+        },
+        {
+          "key": "escala",
+          "label": "Quero escalar para outro nível",
+          "desc": "Tudo funciona, mas quero construir algo maior"
+        }
+      ]
+    },
+    "prof_formacao": {
+      "question": "Qual caminho de formação faz mais sentido pra você?",
+      "options": [
+        {
+          "key": "form_sommelier",
+          "label": "Quero atuar com chá (Sommelier)",
+          "desc": "Atender, criar experiências, oferecer serviços, integrar à minha profissão"
+        },
+        {
+          "key": "form_blender",
+          "label": "Quero criar minha linha de produtos (Tea Blender)",
+          "desc": "Desenvolver blends, criar marca autoral, lançar produtos no mercado"
+        },
+        {
+          "key": "form_ambos",
+          "label": "Ainda não decidi — quero ver os dois caminhos",
+          "desc": "Apresente os dois programas para eu comparar e decidir com mais clareza"
+        }
+      ]
+    },
+    "prof_ferramentas": {
+      "question": "Qual dessas IAs é mais urgente para o seu trabalho?",
+      "options": [
+        {
+          "key": "ia_sensory",
+          "label": "Sensory AI",
+          "desc": "Análise sensorial assistida — descreva aromas, sabores e perfis com precisão"
+        },
+        {
+          "key": "ia_blender",
+          "label": "Blend AI",
+          "desc": "Formulação inteligente de blends com sugestões baseadas em perfis sensoriais"
+        },
+        {
+          "key": "ia_business",
+          "label": "Business AI",
+          "desc": "Estratégia, precificação, cardápio e posicionamento com inteligência de mercado"
+        }
+      ]
+    },
+    "estud_profissao": {
+      "question": "Você já atua em alguma profissão que poderia receber o chá?",
+      "options": [
+        {
+          "key": "sim_profissao",
+          "label": "Sim — já tenho uma profissão",
+          "desc": "Saúde, gastronomia, educação, bem-estar ou outra área"
+        },
+        {
+          "key": "transicao",
+          "label": "Estou em transição de carreira",
+          "desc": "Quero que o chá seja minha nova direção profissional"
+        },
+        {
+          "key": "comeco",
+          "label": "Estou começando do zero",
+          "desc": "Sem área definida, o chá é minha primeira escolha profissional"
+        }
+      ]
+    },
+    "estud_produto": {
+      "question": "Você sabe o que diferencia uma marca de chá de um simples blend?",
+      "options": [
+        {
+          "key": "nao_sei",
+          "label": "Ainda não tenho clareza sobre isso",
+          "desc": "Preciso aprender desde a base do produto"
+        },
+        {
+          "key": "sei_blend",
+          "label": "Sei criar blends, mas não sei construir a marca",
+          "desc": "Tenho a parte técnica, falta a estratégica"
+        },
+        {
+          "key": "sei_tudo",
+          "label": "Entendo os dois — preciso de execução",
+          "desc": "Tenho visão, falta o caminho para virar realidade"
+        }
+      ]
+    },
+    "estud_negocio": {
+      "question": "Qual dessas frases mais se parece com onde você está?",
+      "options": [
+        {
+          "key": "confusa",
+          "label": "\"Tenho uma ideia, mas não sei se faz sentido\"",
+          "desc": "Ainda não testei, não sei por onde começar"
+        },
+        {
+          "key": "perdida",
+          "label": "\"Já tentei algo, mas não saiu do lugar\"",
+          "desc": "Gastei energia, mas não tive resultado"
+        },
+        {
+          "key": "direcao",
+          "label": "\"Sei o que quero, preciso de direção e estrutura\"",
+          "desc": "Tenho clareza do objetivo, mas falta o caminho"
+        }
+      ]
+    },
+    "inic_profissao": {
+      "question": "Você já trabalha em alguma área que se conecta com bem-estar, saúde ou experiências?",
+      "options": [
+        {
+          "key": "sim_area",
+          "label": "Sim — trabalho em saúde, bem-estar ou afins",
+          "desc": "Nutrição, terapias, gastronomia, educação..."
+        },
+        {
+          "key": "outra_area",
+          "label": "Trabalho em outra área e quero migrar",
+          "desc": "CLT ou outra profissão — quero uma transição real"
+        },
+        {
+          "key": "sem_area",
+          "label": "Ainda estou definindo minha carreira",
+          "desc": "O chá pode ser minha primeira direção profissional"
+        }
+      ]
+    },
+    "inic_produto": {
+      "question": "Como está sua ideia de marca ou produto hoje?",
+      "options": [
+        {
+          "key": "nenhuma",
+          "label": "Ainda não tenho ideia formada",
+          "desc": "Sei que quero criar algo, mas não sei o quê"
+        },
+        {
+          "key": "embriao",
+          "label": "Tenho uma ideia embrionária",
+          "desc": "Já pensei nisso, acredito que é só fazer acontecer"
+        },
+        {
+          "key": "clara",
+          "label": "Tenho o produto na cabeça de forma relativamente clara",
+          "desc": "Já estou organizando o negócio, marketing, vendas"
+        }
+      ]
+    },
+    "inic_negocio": {
+      "question": "Quando você imagina esse negócio de chá, o que vem primeiro?",
+      "options": [
+        {
+          "key": "espaco",
+          "label": "Um espaço físico — casa de chá, café, ateliê",
+          "desc": "Quero um lugar com identidade e atmosfera"
+        },
+        {
+          "key": "digital",
+          "label": "Um negócio digital de produtos e/ou serviço",
+          "desc": "E-commerce, clube, utensílios"
+        },
+        {
+          "key": "servico",
+          "label": "Experiências sensoriais e serviços variados",
+          "desc": "Eventos, degustações, consultorias, treinamentos"
+        }
+      ]
+    }
+  },
+  "subs": {
+    "prof_crescer_estrutura": [
+      {
+        "question": "Você sabe exatamente seu custo por produto e sua margem de lucro?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          },
+          {
+            "key": "aproximado",
+            "label": "Tenho uma ideia aproximada"
+          }
+        ]
+      },
+      {
+        "question": "Você possui estratégia ativa de captação de clientes ou apenas divulga e espera?",
+        "options": [
+          {
+            "key": "ativa",
+            "label": "Possuo estratégia ativa de captação"
+          },
+          {
+            "key": "espera",
+            "label": "Divulgo e espero acontecer"
+          }
+        ]
+      },
+      {
+        "question": "Hoje você vende por quais canais?",
+        "options": [
+          {
+            "key": "redes",
+            "label": "Redes sociais"
+          },
+          {
+            "key": "consignacao",
+            "label": "Locais físicos em consignação"
+          },
+          {
+            "key": "ecommerce",
+            "label": "E-commerce"
+          },
+          {
+            "key": "fisico_direto",
+            "label": "Locais físicos venda direta"
+          }
+        ]
+      },
+      {
+        "question": "Você tem clareza do seu posicionamento de valor (preço)?",
+        "options": [
+          {
+            "key": "popular",
+            "label": "Popular"
+          },
+          {
+            "key": "intermediario",
+            "label": "Intermediário"
+          },
+          {
+            "key": "premium",
+            "label": "Premium - Luxo"
+          }
+        ]
+      },
+      {
+        "question": "Quanto você precisa faturar por mês para considerar seu negócio saudável?",
+        "options": [
+          {
+            "key": "1k_5k",
+            "label": "De R$1k a R$5k"
+          },
+          {
+            "key": "6k_10k",
+            "label": "De R$6k a R$10k"
+          },
+          {
+            "key": "acima_10k",
+            "label": "Acima de R$10k"
+          }
+        ]
+      }
+    ],
+    "prof_crescer_escala": [
+      {
+        "question": "Você sabe exatamente seu custo por produto e sua margem de lucro?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          },
+          {
+            "key": "aproximado",
+            "label": "Tenho uma ideia aproximada"
+          }
+        ]
+      },
+      {
+        "question": "Você possui estratégia ativa de captação de clientes ou apenas divulga e espera?",
+        "options": [
+          {
+            "key": "ativa",
+            "label": "Possuo estratégia ativa de captação"
+          },
+          {
+            "key": "espera",
+            "label": "Divulgo e espero acontecer"
+          }
+        ]
+      },
+      {
+        "question": "Hoje você vende por quais canais?",
+        "options": [
+          {
+            "key": "redes",
+            "label": "Redes sociais"
+          },
+          {
+            "key": "consignacao",
+            "label": "Locais físicos em consignação"
+          },
+          {
+            "key": "ecommerce",
+            "label": "E-commerce"
+          },
+          {
+            "key": "fisico_direto",
+            "label": "Locais físicos venda direta"
+          }
+        ]
+      },
+      {
+        "question": "Você tem clareza do seu posicionamento de valor (preço)?",
+        "options": [
+          {
+            "key": "popular",
+            "label": "Popular"
+          },
+          {
+            "key": "intermediario",
+            "label": "Intermediário"
+          },
+          {
+            "key": "premium",
+            "label": "Premium - Luxo"
+          }
+        ]
+      },
+      {
+        "question": "Quanto você precisa faturar por mês para considerar seu negócio saudável?",
+        "options": [
+          {
+            "key": "1k_5k",
+            "label": "De R$1k a R$5k"
+          },
+          {
+            "key": "6k_10k",
+            "label": "De R$6k a R$10k"
+          },
+          {
+            "key": "acima_10k",
+            "label": "Acima de R$10k"
+          }
+        ]
+      }
+    ],
+    "inic_produto_embriao": [
+      {
+        "question": "Você já entende todas as etapas para transformar uma ideia em produto viável?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "parcialmente",
+            "label": "Parcialmente"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          }
+        ]
+      },
+      {
+        "question": "Você já estruturou como esse produto vai se diferenciar dos concorrentes?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim, com clareza"
+          },
+          {
+            "key": "ideia",
+            "label": "Tenho uma ideia, mas não está claro"
+          },
+          {
+            "key": "nao",
+            "label": "Ainda não pensei nisso"
+          }
+        ]
+      },
+      {
+        "question": "O que você acredita que é o mais importante para seu projeto dar certo?",
+        "options": [
+          {
+            "key": "produto",
+            "label": "Criar um bom produto"
+          },
+          {
+            "key": "marca",
+            "label": "Ter uma marca bonita"
+          },
+          {
+            "key": "mercado",
+            "label": "Entender o mercado e a estratégia"
+          },
+          {
+            "key": "nao_sei",
+            "label": "Ainda não sei"
+          }
+        ]
+      },
+      {
+        "question": "Qual o faturamento que você espera ter com seu produto?",
+        "options": [
+          {
+            "key": "500_1k",
+            "label": "De R$500 a R$1k"
+          },
+          {
+            "key": "1k_5k",
+            "label": "De R$1k a R$5k"
+          },
+          {
+            "key": "6k_10k",
+            "label": "De R$6k a R$10k"
+          },
+          {
+            "key": "acima_10k",
+            "label": "Acima de R$10k"
+          }
+        ]
+      },
+      {
+        "question": "Você sabe onde encontrar fornecedores para sua ideia?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          }
+        ]
+      },
+      {
+        "question": "Você conhece as regras da vigilância sanitária da sua cidade para vender chás?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          }
+        ]
+      },
+      {
+        "question": "Você possui conhecimento sobre benefícios de chás e preparo adequado?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          }
+        ]
+      }
+    ],
+    "inic_produto_clara": [
+      {
+        "question": "Como você pretende criar seu produto?",
+        "options": [
+          {
+            "key": "eu_mesma",
+            "label": "Eu mesma"
+          },
+          {
+            "key": "terceirizando",
+            "label": "Terceirizando"
+          }
+        ]
+      },
+      {
+        "question": "Você já validou seu produto no mercado com algumas vendas consistentes?",
+        "options": [
+          {
+            "key": "sim_frequente",
+            "label": "Sim, vendo com frequência"
+          },
+          {
+            "key": "algumas",
+            "label": "Já fiz algumas vendas, mas não é consistente"
+          },
+          {
+            "key": "nao",
+            "label": "Ainda não vendi"
+          }
+        ]
+      },
+      {
+        "question": "Onde você mais tem investido até agora?",
+        "options": [
+          {
+            "key": "produto",
+            "label": "Produto, embalagem e fornecedores"
+          },
+          {
+            "key": "marketing",
+            "label": "Marketing e vendas"
+          },
+          {
+            "key": "conhecimento",
+            "label": "Conhecimento e estratégia"
+          },
+          {
+            "key": "nada",
+            "label": "Ainda não investi"
+          }
+        ]
+      },
+      {
+        "question": "Você sabe exatamente quem é seu cliente ideal e por que ele compraria seu chá?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim, com clareza"
+          },
+          {
+            "key": "ideia",
+            "label": "Tenho uma ideia, mas não está estruturado"
+          },
+          {
+            "key": "nao",
+            "label": "Ainda não sei"
+          }
+        ]
+      },
+      {
+        "question": "O que você sente que mais falta hoje para avançar?",
+        "options": [
+          {
+            "key": "estrategia",
+            "label": "Clareza da estratégia comercial"
+          },
+          {
+            "key": "tecnico",
+            "label": "Conhecimento técnico sobre chás"
+          },
+          {
+            "key": "vender",
+            "label": "Saber como vender"
+          },
+          {
+            "key": "organizar",
+            "label": "Organizar o negócio"
+          },
+          {
+            "key": "entendendo",
+            "label": "Ainda estou entendendo por onde começar"
+          }
+        ]
+      },
+      {
+        "question": "Você já entende todas as etapas para transformar uma ideia em produto viável?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "parcialmente",
+            "label": "Parcialmente"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          }
+        ]
+      },
+      {
+        "question": "Você possui conhecimento sobre benefícios de chás e preparo adequado?",
+        "options": [
+          {
+            "key": "sim",
+            "label": "Sim"
+          },
+          {
+            "key": "nao",
+            "label": "Não"
+          }
+        ]
+      }
+    ]
+  }
+}

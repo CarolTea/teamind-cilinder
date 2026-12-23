@@ -34,7 +34,7 @@ function addLabels(stepId: string, entries: { key: string; label: string }[]) {
 }
 
 // Telas simples
-for (const screenId of ["s1", "s2a", "s2b", "s2c", "s4", "s4b"]) {
+for (const screenId of ["s1", "study_track", "s2a", "s2b", "s2c", "s4", "s4b"]) {
   addLabels(
     screenId,
     optionsFor(screenId).map((o) => ({ key: o.key, label: o.title })),
@@ -75,6 +75,8 @@ stepAnswerLabels.inv = { ...(stepAnswerLabels.s4b ?? {}) };
 const stepLabels: Record<string, string> = {
   welcome: "Tela inicial",
   s1: "Como se relaciona com o chá hoje",
+  study_track: "Formação em andamento",
+  s3b_7: "Pergunta complementar 8",
   s2: "O que quer construir",
   s2a: "O que quer construir (profissional)",
   s2b: "O que quer construir (em formação)",
@@ -100,7 +102,7 @@ export function labelForStep(stepId: string): string {
 }
 
 export function labelForAnswer(stepId: string, key: string): string {
-  if (!key) return "—";
+  if (!key) return "Não informado";
   const direct = stepAnswerLabels[stepId]?.[key];
   if (direct) return direct;
   // fallback: procura em qualquer etapa
@@ -127,12 +129,26 @@ const investmentRanges: Record<string, string> = {
   inv_medio: "R$ 300 a R$ 2.000",
   inv_programa: "R$ 2.000 a R$ 5.000",
   inv_alto: "Acima de R$ 5.000",
+  ref_consulta: "R$ 498",
+  review_298_498: "R$ 298 a R$ 498",
+  review_1500_2000: "R$ 1.500 a R$ 2.000",
+  review_3500_5000: "R$ 3.500 a R$ 5.000",
+  ref_mensal: "R$ 300 a R$ 400 por mês",
+  apresentacao_998_1500: "R$ 998 a R$ 1.500",
+  apresentacao_2000_3000: "R$ 2.000 a R$ 3.000",
+  apresentacao_998_2500: "R$ 998 a R$ 2.500",
+  apresentacao_2000_2500: "R$ 2.000 a R$ 2.500",
+  apresentacao_5000_10000: "R$ 5.000 a R$ 10.000",
+  ref_programa_focado: "Referência à vista: R$ 1.500 a R$ 1.900",
+  ref_formacao: "Referência à vista: R$ 4.400",
+  ref_cartao: "Quer avaliar parcelamento no cartão",
+  ref_planejar: "Ainda planejando o investimento",
 };
 
 export function labelForInvestment(answers: Record<string, unknown> | null): string {
   const a = (answers ?? {}) as Record<string, string>;
   const key = a.inv || a.s4b;
-  if (!key) return "—";
+  if (!key) return "Não informado";
   return investmentRanges[key] ?? labelForAnswer("inv", key);
 }
 
@@ -150,17 +166,17 @@ const programNames: Record<string, string> = {
   esp_eventos: "Especialização em Eventos com Chá",
   esp_harm: "Especialização em Harmonização com Chás",
   esp_neuro: "Especialização em Neurogastronomia",
-  ias_combo: "Neural System — Combo das 3 IAs",
+  ias_combo: "Neural System, Combo das 3 IAs",
   ia_sensory: "Sensory AI",
   ia_blender: "Blend AI",
   ia_business: "Business AI",
   xcp: "Xícara de Chá Perfeita",
-  livro: "Livro Digital: Como Criar Sua Empresa de Chá",
+  livro: "Livro digital: Como começar a trabalhar com chá",
   iced_tea: "Iced Tea Academy",
 };
 
 export function labelForProgram(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "Não informado";
   // já pode vir com o nome comercial (inclusive combinações "A + B")
   return value
     .split("+")
@@ -173,7 +189,7 @@ export function labelForProgram(value: string | null): string {
 
 // Perfil (s1)
 export function labelForProfile(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "Não informado";
   return labelForAnswer("s1", value);
 }
 
@@ -183,17 +199,48 @@ export function describeIntent(answers: Record<string, unknown> | null): string 
   const intent = a.s2 || a.s2a || a.s2b || a.s2c;
   if (intent) return labelForAnswer("s2", intent);
   if (a.s1) return labelForAnswer("s1", a.s1);
-  return "—";
+  return "Não informado";
 }
 
 // Situação atual (s3), para complementar a leitura
 export function describeSituation(answers: Record<string, unknown> | null): string {
   const a = (answers ?? {}) as Record<string, string>;
-  return a.s3 ? labelForAnswer("s3", a.s3) : "—";
+  return a.s3 ? labelForAnswer("s3", a.s3) : "Não informado";
 }
 
 // Nível de dedicação (s4)
 export function describeCommitment(answers: Record<string, unknown> | null): string {
   const a = (answers ?? {}) as Record<string, string>;
-  return a.s4 ? labelForAnswer("s4", a.s4) : "—";
+  return a.s4 ? labelForAnswer("s4", a.s4) : "Não informado";
+}
+
+
+const studyLabels: Record<string, string> = {
+  sommelier_ou_blender: "Sommelier de Chá ou Tea Blender",
+  sommelier: "Sommelier de Chá",
+  blender: "Tea Blender",
+  especialista: "Especialista em Chá",
+  introdutorio: "Curso introdutório de chás",
+};
+
+export function describeFormation(answers: Record<string, unknown> | null): string {
+  if (answers?.s2 === "prof_crescer" && answers?.s3 === "escala") {
+    const sub = answers.subAnswers;
+    const value = sub && typeof sub === "object" ? (sub as Record<string, unknown>).sub_5 : undefined;
+    const labels: Record<string, string> = {
+      sommelier: "Sommelier de Chá", blender: "Tea Blender",
+      ambos: "Sommelier de Chá e Tea Blender", especialista: "Especialista em Chá",
+      outra_formacao: "Outra formação profissional em chá",
+      sem_formacao: "Ainda não concluiu uma formação profissional",
+    };
+    if (typeof value === "string" && labels[value]) return labels[value];
+  }
+  return describeCurrentStudy(answers);
+}
+
+export function describeCurrentStudy(answers: Record<string, unknown> | null): string {
+  if (answers?.s1 === "iniciante") return "Não se aplica";
+  if (answers?.s1 !== "estudando") return "Não informado";
+  const key = answers.formacao_em_andamento;
+  return typeof key === "string" ? studyLabels[key] ?? "Não informado" : "Não informado";
 }
